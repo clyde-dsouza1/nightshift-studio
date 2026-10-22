@@ -1,2 +1,11 @@
-const {_electron:electron}=require('playwright');const path=require('node:path');const assert=require('node:assert/strict');
-(async()=>{const env={...process.env};delete env.ELECTRON_RUN_AS_NODE;delete env.NIGHTSHIFT_DATA_DIR;const exe=path.join(process.env.LOCALAPPDATA,'Programs','Nightshift Studio','Nightshift Studio.exe');const app=await electron.launch({executablePath:exe,args:[],env});try{const page=await app.firstWindow();await page.getByRole('button',{name:"Aki's desk",exact:true}).waitFor();const info=await page.evaluate(()=>window.nightshift.info());assert.equal(info.dataDir,path.join(process.env.APPDATA,'Nightshift Studio'));await page.getByRole('button',{name:'Studio notebook',exact:true}).click();await page.screenshot({path:path.resolve(__dirname,'../../nightshift-installed.png')});console.log('INSTALLED CHECK PASS:',JSON.stringify(info));}finally{await app.close();}})().catch(e=>{console.error(e);process.exit(1);});
+const {_electron:electron}=require('playwright');const path=require('node:path'),fs=require('node:fs'),assert=require('node:assert/strict');
+(async()=>{
+ const env={...process.env};delete env.ELECTRON_RUN_AS_NODE;delete env.NIGHTSHIFT_DATA_DIR;
+ const exe=path.join(process.env.LOCALAPPDATA,'Programs','Nightshift Studio','Nightshift Studio.exe');const app=await electron.launch({executablePath:exe,args:[],env});
+ try{const page=await app.firstWindow();const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.getByRole('button',{name:"Aki's desk",exact:true}).waitFor();const info=await page.evaluate(()=>window.nightshift.info());assert.equal(info.dataDir,path.join(process.env.APPDATA,'Nightshift Studio'));const version=await app.evaluate(({app})=>app.getVersion());assert.equal(version,require('../package.json').version);
+ const current=await page.evaluate(()=>window.nightshift.load()),folder=path.join(info.dataDir,'backups');const backups=fs.readdirSync(folder).filter(n=>n.endsWith('.json')).sort().reverse();let old;
+ for(const name of backups){const b=JSON.parse(fs.readFileSync(path.join(folder,name),'utf8'));if(b.schemaVersion===1){old=b.data;break;}}
+ let preserved=0;if(old){for(const store of ['projects','notes','noteVersions','messages','decisions','proposals','tasks'])for(const record of old[store]||[]){assert.deepEqual(current[store].find(r=>r.id===record.id),record);preserved++;}}
+ await page.screenshot({animations:'disabled',path:path.resolve(__dirname,'../../nightshift-installed.png')});assert.deepEqual(errors,[]);console.log('INSTALLED CHECK PASS:',JSON.stringify({version,realDataFolder:true,recordsPreservedFromPreviousBuild:preserved,rendererErrors:errors.length}));
+ }finally{await app.close();}
+})().catch(e=>{console.error(e);process.exitCode=1;});
