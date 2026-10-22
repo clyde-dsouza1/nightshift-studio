@@ -1,0 +1,15 @@
+const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const {Store}=require('../desktop/store.cjs');const {TeamCoordinator,parsePlan}=require('../desktop/team.cjs');
+function fixture(){const s=new Store(fs.mkdtempSync(require('./helpers.cjs').tempPrefix('team-')));s.put('projects',{id:'one',name:'one',folderPath:'',status:'active',currentGoal:'',blockers:''});return s;}
+test('team handoffs pass actual prior replies, persist separately and stay within four model calls',async()=>{
+ const s=fixture(),calls=[];const infer=async(projectId,agentId,prompt,options)=>{calls.push({agentId,prompt,options});return {status:'completed',model:'test-model',text:calls.length===1?JSON.stringify({summary:'Review control feel and test it.',assignments:[{agentId:'rika',task:'Propose one movement check.'},{agentId:'mio',task:'Review Rika’s check.'}]}):agentId==='rika'?'Rika actual result 731':agentId==='mio'?'Mio reviewed 731':'Aki synthesis 731'};};
+ const team=new TeamCoordinator(s,infer,()=>{}),room=await team.run('one','Make a small dash.',new AbortController().signal);
+ assert.equal(room.status,'completed');assert.equal(calls.length,4);assert.deepEqual(calls.map(c=>c.agentId),['aki','rika','mio','aki']);assert.ok(calls[2].prompt.includes('Rika actual result 731'));assert.ok(calls[3].prompt.includes('Mio reviewed 731'));assert.ok(calls.every(c=>c.options.textOnly&&c.options.quiet));assert.equal(s.loadAll().messages.length,0);assert.equal(s.loadAll().teamMessages.filter(m=>m.kind==='handoff').length,2);const data=s.dir;s.close();const reopened=new Store(data);assert.equal(reopened.loadAll().teamRooms[0].summary,'Aki synthesis 731');reopened.close();
+});
+test('malformed plans and duplicate or unbounded assignments cannot start a specialist loop',async()=>{
+ assert.throws(()=>parsePlan('not JSON'));assert.throws(()=>parsePlan(JSON.stringify({summary:'x',assignments:[{agentId:'rika',task:'a'},{agentId:'rika',task:'b'}]})));assert.throws(()=>parsePlan(JSON.stringify({summary:'x',assignments:[{agentId:'aki',task:'a'}]})));
+ const s=fixture();let count=0;const room=await new TeamCoordinator(s,async()=>{count++;return {status:'completed',text:'invalid'};},()=>{}).run('one','brief',new AbortController().signal);assert.equal(count,1);assert.equal(room.status,'failed');assert.equal(s.loadAll().teamMessages.filter(m=>m.kind==='handoff').length,0);s.close();
+});
+test('stop at a handoff prevents the next inference, and interrupted rooms recover as stopped',async()=>{
+ const s=fixture(),controller=new AbortController();let count=0;const room=await new TeamCoordinator(s,async()=>{count++;controller.abort();return {status:'completed',text:JSON.stringify({summary:'x',assignments:[{agentId:'mio',task:'a'}]})};},()=>{}).run('one','brief',controller.signal);assert.equal(count,1);assert.equal(room.status,'stopped');s.put('teamRooms',{id:'interrupted',projectId:'one',status:'running'});const dir=s.dir;s.close();const recovered=new Store(dir);assert.equal(recovered.loadAll().teamRooms.find(r=>r.id==='interrupted').status,'stopped');recovered.close();
+});

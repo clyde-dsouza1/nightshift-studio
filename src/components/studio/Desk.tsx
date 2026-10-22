@@ -1,0 +1,71 @@
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Send, Square, CheckCircle2, Clock, ChevronDown, MoreHorizontal, Users, ArrowUpRight } from "lucide-react";
+import { toast } from "sonner";
+import { useStudio } from "@/lib/studio/store";
+import { AGENTS, type Task } from "@/lib/studio/model";
+import { FloatingPanel } from "./FloatingPanel";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+
+export function Desk({ rightOpen }: { rightOpen: boolean }) {
+  const { snap, project, projectId, settings, actions, busy, runtimeText, runtimeActivity, workingAgentId } = useStudio();
+  const [mode, setMode] = useState<"discuss" | "implement">("discuss");
+  const [drafts, setDrafts] = useState<Record<string, string>>({});
+  const [task, setTask] = useState<Task | null>(null);
+  const endRef = useRef<HTMLDivElement>(null);
+  const crewMenu = useRef<HTMLDetailsElement>(null);
+  const composeMenu = useRef<HTMLDetailsElement>(null);
+  const agentId = AGENTS.some((a) => a.id === settings.selectedAgentId) ? settings.selectedAgentId! : "aki";
+  const agent = AGENTS.find((a) => a.id === agentId)!;
+  const draftId = `nightshift.draft.${projectId}.${agentId}`;
+  const text = drafts[draftId] ?? localStorage.getItem(draftId) ?? "";
+  const setText = (value: string) => { setDrafts((current) => ({ ...current, [draftId]: value })); localStorage.setItem(draftId, value); };
+  const messages = useMemo(() => snap.messages.filter((m) => m.projectId === projectId && m.agentId === agentId).sort((a, b) => a.createdAt - b.createdAt), [snap.messages, projectId, agentId]);
+  const tasks = snap.tasks.filter((t) => t.projectId === projectId).sort((a, b) => b.createdAt - a.createdAt);
+  const decisions = snap.decisions.filter((d) => d.status === "approved" && (d.projectId === projectId || d.projectId === null));
+  const isThisAgentWorking = busy && (!workingAgentId || workingAgentId === agentId);
+  useEffect(() => { endRef.current?.scrollIntoView({ block: "end" }); }, [messages.length, runtimeText.length]);
+  const send = () => {
+    if (!text.trim() || busy) return;
+    void actions.sendMessage(agentId, text.trim(), agentId === "aki" ? mode : "discuss"); setText("");
+  };
+  const team = () => {
+    if (!text.trim() || busy) return;
+    const brief = text.trim(); setText("");
+    if (composeMenu.current) composeMenu.current.open = false;
+    window.dispatchEvent(new Event("nightshift:team"));
+    void actions.startTeam(brief).catch((error) => toast.error(String(error.message)));
+  };
+  return <div className={`desk-layout ${rightOpen && settings.panelDocked ? "inspector-docked" : ""}`}>
+    <section className="conversation-pane">
+      <div className="conversation-heading">
+        <details ref={crewMenu} className="popover-menu"><summary className="agent-selector" aria-label="Choose agent"><span className="agent-initial">{agent.initial}</span><span><span className="block font-display text-lg font-bold leading-tight">{agent.name}</span><span className="block text-xs text-muted-foreground">{agent.role}</span></span><ChevronDown className="ml-3 h-4 w-4 text-muted-foreground" /></summary>
+          <div className="menu-surface left-0 max-h-[65vh] w-[270px] overflow-y-auto"><p className="menu-title">Who are we talking to?</p>{AGENTS.map((a) => <button key={a.id} className={a.id === agentId ? "bg-selected" : ""} aria-pressed={a.id === agentId} onClick={() => { actions.updateSettings({ selectedAgentId: a.id }); setMode("discuss"); if (crewMenu.current) crewMenu.current.open = false; }}><span className="agent-initial h-8 w-8 text-xs">{a.initial}</span><span className="text-left"><span className="block font-bold">{a.name}</span><span className="block text-xs font-normal text-muted-foreground">{a.role}</span></span></button>)}</div>
+        </details>
+        <span className="conversation-status"><span className={busy ? "activity-dot" : "status-dot"} />{busy ? "Studio is working" : "Here with you"}</span>
+      </div>
+      <div className="message-scroll" aria-live="polite">
+        <div className="conversation-column">
+          {messages.length === 0 && <div className="desk-welcome"><p className="eyebrow">{project?.name}</p><h2>{agentId === "aki" ? "What are we making tonight?" : `A little time with ${agent.name}.`}</h2><p>{agentId === "aki" ? "Bring an idea, a stubborn bug, or one small thing to make better. We'll find a place to start." : agentId === "hana" ? "Drop a thought here, or keep it in the notebook. Hana helps turn scattered suggestions into a clear next step." : `${agent.description} Talk it through here, or ask Aki to bring the crew together.`}</p><button className="welcome-prompt" onClick={() => setText(agentId === "aki" ? "Help me choose one small, playable slice for this game." : `What should we focus on first for ${project?.name}?`)}>Find a good first step<ArrowUpRight className="h-4 w-4" /></button></div>}
+          {messages.map((message) => <div key={message.id} className={`message-row ${message.role === "user" ? "from-user" : ""}`}><div className={`message-bubble ${message.role === "user" ? "user-message" : message.role === "system" ? "system-message" : "agent-message"}`}><span className="message-speaker">{message.role === "user" ? "You" : message.role === "system" ? "Studio" : agent.name}</span><div className="whitespace-pre-wrap">{message.text}</div><span className="message-time">{new Date(message.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}{message.mode === "implement" ? " · Project task" : ""}</span></div></div>)}
+          {isThisAgentWorking && <div className="message-row"><div className="message-bubble agent-message live-message"><p className="mb-2 flex items-center gap-2 text-xs font-bold text-primary"><span className="activity-dot" />{runtimeActivity || `${agent.name} is thinking…`}</p><div className="whitespace-pre-wrap">{runtimeText}</div><button className="btn btn-ghost mt-3 text-xs" onClick={() => void actions.stopWork()}><Square className="h-3 w-3" />Stop</button></div></div>}
+          <div ref={endRef} />
+        </div>
+      </div>
+      <form className="composer-wrap" onSubmit={(event) => { event.preventDefault(); send(); }}>
+        <div className="composer"><textarea aria-label={`Message ${agent.name}`} rows={2} value={text} onChange={(e) => setText(e.target.value)} placeholder={`Write to ${agent.name}…`} onKeyDown={(event) => { if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) { event.preventDefault(); send(); } }} />
+          <div className="composer-footer"><div className="flex items-center gap-1.5">{agentId === "aki" && <select aria-label="Mode" className="mode-select" value={mode} disabled={busy} onChange={(e) => setMode(e.target.value as "discuss" | "implement")}><option value="discuss">Discuss</option><option value="implement">Implement</option></select>}
+            <details ref={composeMenu} className="popover-menu"><summary className="icon-button" aria-label="Conversation actions" title="Conversation actions"><MoreHorizontal className="h-4 w-4" /></summary><div className="menu-surface bottom-full left-0 mb-2 w-[240px]"><button type="button" disabled={busy || !text.trim()} onClick={team}><Users className="h-4 w-4" />Bring this to the team</button><p className="menu-note">Aki leads a short specialist discussion in the Team room.</p></div></details>
+          </div><span className="composer-hint">Ctrl + Enter</span><button className="send-button" disabled={!text.trim() || busy} aria-label="Send message"><Send className="h-4 w-4" /></button></div>
+        </div>
+        {mode === "implement" && agentId === "aki" && <p className="mt-2 text-center text-xs text-peach">Aki can change the selected project. You'll confirm before the task starts.</p>}
+      </form>
+    </section>
+    {rightOpen && <FloatingPanel title="Project context" onClose={() => actions.updateSettings({ rightPanelOpen: false })}>
+      <div className="space-y-5"><div><label className="eyebrow" htmlFor="project-goal">Current goal</label><textarea id="project-goal" className="field mt-2 text-sm" rows={2} defaultValue={project?.currentGoal} key={`g${projectId}`} onBlur={(e) => projectId && actions.updateProject(projectId, { currentGoal: e.target.value })} /><label className="eyebrow mt-4 block" htmlFor="project-blockers">Blockers</label><textarea id="project-blockers" className="field mt-2 text-sm" rows={2} defaultValue={project?.blockers} key={`b${projectId}`} onBlur={(e) => projectId && actions.updateProject(projectId, { blockers: e.target.value })} /></div>
+        <div><p className="eyebrow mb-2">Tasks & results</p>{tasks.length === 0 ? <p className="text-sm text-muted-foreground">A quiet desk. Briefs from the notebook will appear here.</p> : <ul className="space-y-2">{tasks.map((t) => <li key={t.id}><button className="task-card" onClick={() => setTask(t)}><span className="flex items-center gap-1.5 text-[11px] text-muted-foreground">{t.status === "queued" ? <Clock className="h-3 w-3 text-peach" /> : t.status === "done" ? <CheckCircle2 className="h-3 w-3 text-sage" /> : <Square className="h-3 w-3" />}{t.status}</span><span className="text-sm font-bold">{t.title}</span></button></li>)}</ul>}</div>
+        <div><p className="eyebrow mb-2">Approved direction</p><ul className="space-y-2 text-sm">{decisions.map((d) => <li key={d.id} className="flex gap-2"><CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-sage" />{d.title}</li>)}{decisions.length === 0 && <li className="text-muted-foreground">No directions approved yet.</li>}</ul></div>
+      </div>
+    </FloatingPanel>}
+    <Dialog open={!!task} onOpenChange={(open) => !open && setTask(null)}><DialogContent>{task && (() => { const t = snap.tasks.find((x) => x.id === task.id) ?? task; return <><DialogHeader><DialogTitle>{t.title}</DialogTitle><DialogDescription>{t.status} · {new Date(t.createdAt).toLocaleString()}</DialogDescription></DialogHeader><pre className="max-h-72 overflow-auto whitespace-pre-wrap font-sans text-sm text-muted-foreground">{t.detail}</pre><p className="text-xs text-muted-foreground">A planning record. Discuss it with Aki to begin work. These controls update the record.</p><div className="flex justify-end gap-2"><button className="btn" disabled={t.status !== "queued"} onClick={() => actions.updateTask(t.id, "stopped")}><Square className="h-3 w-3" />Stop</button><button className="btn" disabled={t.status === "queued"} onClick={() => actions.updateTask(t.id, "queued")}>Re-queue</button><button className="btn btn-primary" disabled={t.status === "done"} onClick={() => actions.updateTask(t.id, "done")}>Mark done</button></div></>; })()}</DialogContent></Dialog>
+  </div>;
+}

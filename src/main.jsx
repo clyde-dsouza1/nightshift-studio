@@ -1,0 +1,4 @@
+import React from 'react';import {createRoot} from 'react-dom/client';import {Toaster} from 'sonner';
+import '@fontsource/nunito/400.css';import '@fontsource/nunito/600.css';import '@fontsource/nunito/700.css';import '@fontsource/quicksand/700.css';import './styles.css';
+import {StudioProvider} from './lib/studio/store';import {Shell} from './components/studio/Shell';import {createDesktopAdapter} from './lib/studio/repo';
+createRoot(document.getElementById('root')).render(<StudioProvider adapterFactory={createDesktopAdapter}><Shell/><Toaster theme="dark" position="bottom-center"/></StudioProvider>);

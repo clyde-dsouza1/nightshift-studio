@@ -1,0 +1,14 @@
+node_modules/
+dist/
+release/
+*.log
+.test-data/
+work/
+.env
+.env.*
+!.env.example
+*.vault
+*.sqlite*
+__pycache__/
+*.pyc
+*.tsbuildinfo
