@@ -59,6 +59,7 @@ export function BibleView() {
         <Section key={s} title={s === "approved" ? "Approved" : s === "proposed" ? "Proposed (not yet approved)" : "Superseded (kept for history)"}>
           {group(s).map((d) => (
             <div key={d.id} className="panel p-4">
+              {s === "approved" && <span className="ink-stamp">Approved</span>}
               <p className={`font-semibold ${s === "superseded" ? "text-muted-foreground line-through" : ""}`}>{d.title}</p>
               <p className="text-sm text-muted-foreground">{d.reason || "No reason recorded."}</p>
               <p className="mt-1 text-[11px] text-muted-foreground">{d.projectId ? "Project" : "Studio-wide"} · updated {new Date(d.updatedAt).toLocaleString()}{d.sourceNoteId ? ` · from note v${d.sourceVersion}` : ""}</p>

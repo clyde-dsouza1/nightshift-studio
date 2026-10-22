@@ -176,6 +176,7 @@ export interface Curated {
 }
 
 export interface Settings {
+  focusMode?: boolean;
   languageMode?: "clean" | "casual" | "unfiltered";
   languageIntensity?: Record<string, number>;
   id: "settings";
@@ -184,7 +185,7 @@ export interface Settings {
   rightPanelOpen: boolean;
   seeded: boolean;
   uiVersion?: number;
-  theme?: "lavender" | "ink" | "forest" | "rosewood" | "amber";
+  theme?: "sketchbook" | "lavender" | "ink" | "forest" | "rosewood" | "amber";
   reducedMotion?: boolean;
   selectedAgentId?: string;
   artOverrides?: Record<string, string>;

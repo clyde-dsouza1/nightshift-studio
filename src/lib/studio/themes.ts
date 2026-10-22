@@ -1,6 +1,7 @@
-export type StudioTheme = "lavender" | "ink" | "forest" | "rosewood" | "amber";
+export type StudioTheme = "sketchbook" | "lavender" | "ink" | "forest" | "rosewood" | "amber";
 
 export const THEMES: { id: StudioTheme; name: string; description: string; canvas: string; accent: string }[] = [
+  { id: "sketchbook", name: "Midnight Sketchbook", description: "Graphite pages · warm ivory ink", canvas: "#17191d", accent: "#d4b98e" },
   { id: "lavender", name: "Night Lavender", description: "Warm charcoal · soft lavender", canvas: "#211d2a", accent: "#c8adf6" },
   { id: "ink", name: "Moonlit Ink", description: "Blue grey · periwinkle", canvas: "#1c232e", accent: "#aebefa" },
   { id: "forest", name: "Forest Afterhours", description: "Deep green · sage", canvas: "#1c2724", accent: "#b6d5ad" },
