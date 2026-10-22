@@ -8,4 +8,6 @@ Validation: 19 automated tests passed; TypeScript check passed; production build
 
 Minor existing bundler warnings concern dependency use-client directives and source maps; production compilation succeeds.
 
+Windows v0.3.0 NSIS installer built successfully. The packaged executable also passed the full desktop smoke flow with isolated test data and restart checks. This run did not replace the user's installed application or modify their real studio database.
+
 Next: Phase 2 Midnight Sketchbook foundation, preserving the conversation-first shell. Introduce tokens, drawn selection circles, readable handwritten accents, reduced-motion behavior and Focus Mode incrementally. The full roadmap is retained in MASTER-SPEC-v2.md; the historical Pixel name there now means Nagi.
