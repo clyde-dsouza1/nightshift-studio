@@ -176,6 +176,8 @@ export interface Curated {
 }
 
 export interface Settings {
+  languageMode?: "clean" | "casual" | "unfiltered";
+  languageIntensity?: Record<string, number>;
   id: "settings";
   lastProjectId: ID | null;
   hideArtwork: boolean;
@@ -277,6 +279,7 @@ export const uid = (p = "id") =>
   `${p}_${(globalThis.crypto?.randomUUID?.() ?? Math.random().toString(36).slice(2)).replace(/-/g, "").slice(0, 16)}`;
 
 export const AGENTS: AgentProfile[] = [
+  { id: "nagi", name: "Nagi", role: "Gamer & creative companion", description: "Opinionated, imaginative, and here to find the fun. Talks through mechanics and sends promising ideas to Hana.", runtime: "live", initial: "N" },
   { id: "aki", name: "Aki", role: "Studio lead", initial: "A", runtime: "live", description: "Cheeky inventor. Scopes work, coordinates specialists and implements authorized changes through Codex." },
   { id: "hana", name: "Hana", role: "Notes secretary", initial: "H", runtime: "live", description: "Steady organizer. Reviews shared suggestions, spots conflicts and prepares concise briefs without promoting ideas to rules." },
   { id: "rika", name: "Rika", role: "Gameplay engineer", initial: "R", runtime: "live", description: "Prickly arcade ace. Owns control feel, mechanics and performance. Her advice is direct; the joystick started it." },
