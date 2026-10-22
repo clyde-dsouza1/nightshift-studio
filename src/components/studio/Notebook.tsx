@@ -109,6 +109,7 @@ function Editor({ note }: { note: Note }) {
         )}
         {note.lifecycle === "approved-direction" && <p className="text-xs text-muted-foreground">Stage is a label. To make this a standing instruction for agents, record it as an approved decision in the Project bible.</p>}
         <textarea className="field min-h-[260px] text-[0.95rem] leading-relaxed" value={d.body} onChange={(e) => edit({ body: e.target.value })} placeholder="Write freely. Mention @aki or @hana — mentions don't start any work." aria-label="Note body" />
+        {note.origin?.agentId==='nagi'&&<details className="advanced-settings"><summary>Inspiration trail · from Nagi</summary><p className="my-2 text-xs text-muted-foreground">{note.origin.mode==='deep-dive'?'Deep Dive':'Chill Chat'} · references mentioned here remain unverified until checked. Original conversation is preserved below; this idea stays editable.</p>{note.origin.conversation.map(m=><p key={m.id} className="my-3 whitespace-pre-wrap text-sm"><b>{m.role==='user'?'You':'Nagi'}:</b> {m.text}</p>)}</details>}
         {mentions.length > 0 && <p className="text-xs text-muted-foreground">Mentions: {mentions.map((m) => AGENTS.find((a) => a.id === m)?.name).join(", ")} (no action is triggered)</p>}
 
         <div className="panel p-4">

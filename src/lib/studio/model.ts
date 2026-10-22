@@ -31,7 +31,7 @@ export interface Message {
   agentId: ID;
   role: "user" | "agent" | "system";
   text: string;
-  mode?: "discuss" | "implement";
+  mode?: "discuss" | "implement" | "chill" | "deep-dive";
   provenance: Provenance;
   model?: string;
   createdAt: number;
@@ -51,6 +51,7 @@ export interface RefLink {
 export type Lifecycle = "draft" | "shared-suggestion" | "discussed" | "approved-direction";
 
 export interface Note {
+  origin?: {agentId:"nagi";messageId:string;conversation:Message[];mode?:Message["mode"];referenceStatus:"unverified"};
   id: ID;
   title: string;
   body: string;
@@ -189,6 +190,7 @@ export interface Curated {
 }
 
 export interface Settings {
+  nagiMode?: "chill" | "deep-dive";
   focusMode?: boolean;
   languageMode?: "clean" | "casual" | "unfiltered";
   languageIntensity?: Record<string, number>;

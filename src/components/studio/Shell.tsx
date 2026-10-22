@@ -92,6 +92,7 @@ export function Shell() {
   useEffect(() => { document.documentElement.dataset.theme = currentTheme.id; document.documentElement.dataset.motion = settings.reducedMotion ? "reduced" : "full"; }, [currentTheme.id, settings.reducedMotion]);
   useEffect(() => { document.documentElement.dataset.focus = settings.focusMode ? "on" : "off"; }, [settings.focusMode]);
   useEffect(() => { const openTeam = () => setView("team"); window.addEventListener("nightshift:team", openTeam); return () => window.removeEventListener("nightshift:team", openTeam); }, []);
+  useEffect(()=>{const openAgent=()=>setView('desk');window.addEventListener('nightshift:agent',openAgent);return()=>window.removeEventListener('nightshift:agent',openAgent);},[]);
   const go = (next: View) => { setView(next); setNavOpen(false); };
   if (!ready) return <div className="grid min-h-screen place-items-center text-muted-foreground"><div className="text-center"><Moon className="mx-auto mb-3 h-7 w-7 text-primary" /><p>Opening the studio…</p></div></div>;
   const rightOpen = settings.rightPanelOpen;

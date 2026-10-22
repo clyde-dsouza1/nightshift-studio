@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { nagiIdea } from './nagi';
 import {
   AGENTS,
   applyReviewResult,
@@ -222,7 +223,7 @@ function useStudioState(adapterFactory: () => StorageAdapter) {
       if (patch.status) log(`project.${patch.status === "archived" ? "archived" : "restored"}`, `${patch.status === "archived" ? "Archived" : "Restored"} project “${p.name}”`, id);
       if (patch.currentGoal !== undefined && patch.currentGoal !== p.currentGoal) log("project.goal", `Goal set: ${patch.currentGoal}`, id);
     },
-    async sendMessage(agentId: ID, text: string, mode: "discuss" | "implement") {
+    async sendMessage(agentId: ID, text: string, mode: "discuss" | "implement" | "chill" | "deep-dive") {
       if (!projectId || busy) return;
       const mention = text.match(/^@([a-z]+)\s+/i);
       if (mention && AGENTS.some(a => a.id === mention[1].toLowerCase())) {
@@ -239,9 +240,18 @@ function useStudioState(adapterFactory: () => StorageAdapter) {
       try {
         await window.nightshift.put('messages',m);
         const response=await window.nightshift.run(projectId,agentId,mode,text);
-        upsert('messages',{id:uid('msg'),projectId,agentId,role:response.status==='completed'?'agent':'system',provenance:response.status==='completed'?(response.provenance??'model'):'system',model:response.model,createdAt:Date.now(),text:response.status==='completed'?response.text:('Turn stopped. '+response.text)});
+        upsert('messages',{id:uid('msg'),projectId,agentId,mode,role:response.status==='completed'?'agent':'system',provenance:response.status==='completed'?(response.provenance??'model'):'system',model:response.model,createdAt:Date.now(),text:response.status==='completed'?response.text:('Turn stopped. '+response.text)});
       }catch(error){upsert('messages',{id:uid('msg'),projectId,agentId,role:'system',provenance:'system',createdAt:Date.now(),text:`${agent?.name ?? "Agent"} could not complete this turn: `+String((error as Error).message)});}
       finally {setBusy(false);setWorkingAgentId(null);setRuntimeText('');setRuntimeActivity('');}
+    },
+    async saveNagiIdea(messageId:string,share=false) {
+      if(!projectId||busy)return;
+      const note=nagiIdea(ref.current,projectId,messageId,share);
+      upsert('notes',note);upsert('noteVersions',snapshotVersion(note));
+      await window.nightshift.put('notes',note);
+      log(share?'idea.handoff':'idea.saved',`${share?'Sent to Hana':'Saved private idea'}: ${note.title}`,projectId,'user',note.id);
+      if(share){updateSettings({selectedAgentId:'hana'});window.dispatchEvent(new CustomEvent('nightshift:agent',{detail:'hana'}));await actions.sendMessage('hana',`Please help me plan this shared idea from Nagi. It is a suggestion, not approval to implement. Identify the goal, a small sequence of steps, dependencies, open questions and acceptance checks. Shared note: ${note.id} / version ${note.version}.\n\nOwner's source conversation:\n${JSON.stringify(note.origin?.conversation??[])}\n\nCurrent editable idea:\n${note.body}`,'discuss');}
+      return note;
     },
     createNote(scope: "studio" | "project" = "project") {
       const now = Date.now();
