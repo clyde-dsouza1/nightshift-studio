@@ -59,8 +59,15 @@ class Runtime {
   catch(e){if(this.active?.threadId===thread.thread.id){this.active=null;void done.catch(()=>{});}throw e;}finally{clearTimeout(timeout);}
  }
  async research(projectId,agentId,question,urls=[]){
-  if(!['aki','hana','nagi'].includes(agentId))throw Error('Choose a primary studio agent.');if(this.busy)throw Error('Finish or stop the current task first.');this.busy=true;this.controller=new AbortController();const timer=setTimeout(()=>{void this.stop();},300000);
+  if(!['aki','hana','nagi','reina'].includes(agentId))throw Error('Choose a primary studio agent.');if(this.busy)throw Error('Finish or stop the current task first.');this.busy=true;this.controller=new AbortController();const timer=setTimeout(()=>{void this.stop();},300000);
   try{const {ResearchService}=require('./research.cjs');return await new ResearchService(this.store,(...args)=>this.infer(...args),(...args)=>this.emit(...args)).run(projectId,agentId,question,urls,this.controller.signal,(this.settings().provider||'codex')==='codex');}finally{clearTimeout(timer);this.busy=false;this.controller=null;}
+ }
+ async reinaTurn(projectId,prompt){
+  const {REINA_SCHEMA,parseReinaText,enrichDraft}=require('./reina.cjs');
+  const response=await this.infer(projectId,'reina',prompt,{quiet:true,textOnly:true,outputSchema:REINA_SCHEMA,maxTokens:3800,system:'Reply only as JSON {reply,draft}. reply is your natural conversational response. draft is null for ordinary chat; otherwise a useful art direction brief matching the schema, with 0–8 justified palette colors, at most 6 items per list and only real known reference URLs (or none). generationPrompt is a text production brief, never an executed generation. Keep unanswered questions visible in reply. Do not claim any draft is saved: the owner must select Save to Artbook. No code or file edits.'});
+  if(response.status!=='completed')return response;
+  let parsed;try{parsed=parseReinaText(response.text);}catch{throw Error('Reina could not format this reply. No Artbook changes were made.');}
+  return {...response,text:parsed.reply,artDraft:parsed.draft?enrichDraft(this.store,projectId,parsed.draft):undefined};
  }
  async hanaTurn(projectId,prompt){
   const {HANA_SCHEMA,parseHanaText,writeRequested,saveDraft}=require('./hana.cjs');
@@ -79,11 +86,12 @@ class Runtime {
  async run(projectId,agentId,mode,prompt){
   const nagiMode=mode==='deep-dive'?'deep-dive':'chill';if(['chill','deep-dive'].includes(mode)){if(agentId!=='nagi')throw Error('Conversation style is only available for Nagi.');mode='discuss';}
   if(!ROLES[agentId]||!['discuss','implement'].includes(mode)||typeof prompt!=='string'||!prompt.trim()||prompt.length>100000)throw Error('Invalid request');if(mode==='implement'&&agentId!=='aki')throw Error('Aki coordinates implementation. Specialists offer discussion and review.');if(this.busy)throw Error('A task is already running. Stop or finish it first.');this.busy=true;this.controller=new AbortController();
-  try{if(agentId==='hana')return await this.hanaTurn(projectId,prompt);if(['mei','koharu'].includes(agentId)){
+  try{if(agentId==='hana')return await this.hanaTurn(projectId,prompt);if(['mei','koharu','reina'].includes(agentId)){
     const inspect=prompt.match(/^\s*(?:\/blender\s+inspect|(?:please\s+)?inspect)\s+["']?(.+?\.blend)["']?\.?\s*$/i);
     const starter=/^\s*(?:\/blender\s+starter|(?:please\s+)?(?:create|make)(?:\s+me)?\s+(?:a\s+)?(?:blender\s+)?(?:starter\s+scene|supply\s+crate))\.?\s*$/i.test(prompt);
     if(inspect||starter){this.emit('activity','Blender · '+(inspect?'inspecting scene':'creating starter scene'));const result=await this.blenderWork(projectId,inspect?'inspect':'create-starter',inspect?.[1]);return {status:'completed',model:'Blender · fixed scene tool',provenance:'tool',text:(inspect?'Scene inspection completed.':'Starter scene created.')+'\n\n'+result.artifacts.map(a=>a.label+': '+a.path).join('\n')+'\n\nThe files are in your Game library.'};}
    }
+   if(agentId==='reina')return await this.reinaTurn(projectId,prompt);
    if(mode==='implement'){if((this.settings().provider||'codex')!=='codex')throw Error('Choose Codex for local implementation.');const p=this.store.authorizedProject(projectId);const d=await dialog.showMessageBox(this.win,{type:'question',buttons:['Cancel','Run in this project'],defaultId:0,cancelId:0,title:'Authorize Aki’s task',message:'Allow Aki to work in '+p.name+'?',detail:'Folder: '+p.folderPath+'\n\nTask: '+prompt.slice(0,3000)});if(d.response!==1)throw Error('Implementation cancelled.');}
    const fileDiscussion=agentId==='aki'&&!!this.store.loadAll().projects.find(p=>p.id===projectId)?.folderPath;return await this.infer(projectId,agentId,prompt,{mode,system:agentId==='nagi'?(nagiMode==='deep-dive'?'Deep Dive: examine mechanics, tradeoffs, reference games, uncertainties and one prototype experiment. '+((this.settings().provider||'codex')==='codex'?'Research relevant external claims using web search; give actual source URLs and distinguish findings from creative interpretations. Never invent browsing or citations.':'Browsing is unavailable in this connection. Say so when external verification is needed. Do not invent citations.'):'Chill Chat: conversational, playful brainstorming. No compulsory checklist or headings. Ask one useful question when needed. Offer an occasional relevant unexpected idea; do not force jokes or suggestions every turn.'):'',research:agentId==='nagi'&&nagiMode==='deep-dive'&&(this.settings().provider||'codex')==='codex',maxTokens:agentId==='nagi'?(nagiMode==='deep-dive'?3200:1600):2200,textOnly:mode!=='implement'&&!fileDiscussion,fast:mode==='discuss'&&agentId==='hana'&&prompt.length<1500});
   }finally{this.busy=false;this.controller=null;}

@@ -4,7 +4,7 @@ import { useStudio } from "@/lib/studio/store";
    deliberately separate from the selected game's asset library. */
 export function AgentArtwork({ agentId, className = "" }: { agentId: string; className?: string }) {
   const { settings } = useStudio();
-  const replacement = settings.artOverrides?.[agentId] ?? (["aki", "hana", "nagi"].includes(agentId) ? `./art/${agentId}.png` : undefined);
+  const replacement = settings.artOverrides?.[agentId] ?? (["aki", "hana", "nagi", "reina"].includes(agentId) ? `./art/${agentId}${agentId==="reina"?"-mask.svg":".png"}` : undefined);
   if (replacement) return <div aria-hidden className={`agent-artwork custom-agent-artwork ${className}`} style={{ maskImage: `url("${replacement}")`, WebkitMaskImage: `url("${replacement}")` }} />;
   const bob = agentId === "hana" || agentId === "mio";
   const long = ["sora", "rin", "hotaru", "koharu"].includes(agentId);

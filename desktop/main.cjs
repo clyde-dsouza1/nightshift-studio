@@ -24,6 +24,7 @@ app.whenReady().then(()=>{
  handle('tasks:review',(taskId,text)=>engine.review(taskId,text));
  handle('runtime:status',()=>runtime.status());handle('runtime:run',(p,a,m,text)=>m==='implement'?engine.execute(p,a,'implementation',text,()=>runtime.run(p,a,m,text)):runtime.run(p,a,m,text));handle('runtime:stop',()=>runtime.stop());handle('runtime:team',(p,text)=>engine.execute(p,'aki','team-review',text,()=>runtime.runTeam(p,text)));
  handle('research:run',(projectId,agentId,question,urls)=>engine.execute(projectId,agentId,'research',question,()=>runtime.research(projectId,agentId,question,urls)));
+ handle('artbook:save',(projectId,messageId,share=false)=>{if(runtime.busy)throw Error('Wait for the current task to finish.');if(typeof share!=='boolean')throw Error('Invalid sharing choice');const note=require('./reina.cjs').saveArtbook(store,projectId,messageId,share);runtime.emit('artbook-updated','');return note;});
  handle('runtime:models',provider=>runtime.models(provider));
  handle('runtime:review',(projectId,noteId)=>engine.execute(projectId,'hana','note-review','Review shared note '+noteId,()=>runtime.reviewNote(projectId,noteId)));
  handle('connections:status',async()=>({codex:await runtime.status(),openai:{configured:vault.has('openai')},anthropic:{configured:vault.has('anthropic')},secureStorage:vault.available()}));

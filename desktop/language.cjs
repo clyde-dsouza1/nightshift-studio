@@ -1,4 +1,4 @@
-const DEFAULT_INTENSITY={aki:45,hana:20,nagi:95};
+const DEFAULT_INTENSITY={aki:45,hana:20,nagi:95,reina:35};
 const MODES=['clean','casual','unfiltered'];
 function languagePolicy(agentId,settings={}){
  const mode=MODES.includes(settings.languageMode)?settings.languageMode:'casual';

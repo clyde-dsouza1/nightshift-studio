@@ -29,6 +29,8 @@ export interface Message {
   researchNoteId?: string;
   notebookDraft?: {title:string;body:string;steps:string[];acceptance:string[]};
   notebookNoteId?: string;
+  artDraft?: ArtDraft;
+  artNoteId?: string;
   notebookDeclined?: boolean;
   id: ID;
   projectId: ID;
@@ -68,6 +70,7 @@ export interface ResearchRecord {
   completedAt?:number;
 }
 export interface Note {
+  artDirection?: {schemaVersion:1;sourceMessageId:string;draft:ArtDraft};
   research?: ResearchRecord;
   origin?: {agentId:"nagi";messageId:string;conversation:Message[];mode?:Message["mode"];referenceStatus:"unverified"};
   id: ID;
@@ -200,6 +203,18 @@ export interface Asset {
   createdAt: number;
 }
 
+export interface ArtDraft {
+ title:string;
+ kind:'direction'|'critique'|'concept'|'character'|'environment'|'blender'|'audio';
+ intent:string;
+ palette:{name:string;hex:string;reason:string}[];
+ principles:string[];
+ avoid:string[];
+ checks:string[];
+ references:{url:string;title:string;purpose:'style'|'subject'|'composition'|'lighting'|'mood'|'technical';status?:'retrieved'|'suggested';retrievedAt?:number}[];
+ generationPrompt:string;
+}
+
 export interface Curated {
   id: ID; // projectId or "studio"
   text: string;
@@ -208,6 +223,7 @@ export interface Curated {
 }
 
 export interface Settings {
+  reinaMode?: 'professional'|'confident'|'playful-authority';
   nagiMode?: "chill" | "deep-dive";
   focusMode?: boolean;
   languageMode?: "clean" | "casual" | "unfiltered";
@@ -313,13 +329,14 @@ export const uid = (p = "id") =>
   `${p}_${(globalThis.crypto?.randomUUID?.() ?? Math.random().toString(36).slice(2)).replace(/-/g, "").slice(0, 16)}`;
 
 export const AGENTS: AgentProfile[] = [
+  { id: "reina", name: "Reina", role: "Creative director / art director", description: "Calm authority, sharp artistic judgment and dry wit. Shapes visual identity, critiques noise, builds art briefs and coordinates artistic work with Aki.", runtime: "live", initial: "Re" },
   { id: "nagi", name: "Nagi", role: "Gamer & creative companion", description: "Opinionated, imaginative, and here to find the fun. Talks through mechanics and sends promising ideas to Hana.", runtime: "live", initial: "N" },
   { id: "aki", name: "Aki", role: "Studio lead", initial: "A", runtime: "live", description: "Cheeky inventor. Scopes work, coordinates specialists and implements authorized changes through Codex." },
   { id: "hana", name: "Hana", role: "Notes secretary", initial: "H", runtime: "live", description: "Steady organizer. Reviews shared suggestions, spots conflicts and prepares concise briefs without promoting ideas to rules." },
   { id: "rika", name: "Rika", role: "Gameplay engineer", initial: "R", runtime: "live", description: "Prickly arcade ace. Owns control feel, mechanics and performance. Her advice is direct; the joystick started it." },
   { id: "hotaru", name: "Hotaru", role: "VFX artist", initial: "Ho", runtime: "live", description: "Bright and exacting. Shapes effects around motion, readability and a sensible particle budget." },
   { id: "mio", name: "Mio", role: "QA & player research", initial: "M", runtime: "live", description: "Quiet mystery nerd. Checks the small clues first, writes reproducible checks and labels untested claims." },
-  { id: "sora", name: "Sora", role: "Art director", initial: "S", runtime: "live", description: "Thoughtful sketchbook collector. Protects visual identity, strong silhouettes and coherent references." },
+  { id: "sora", name: "Sora", role: "Concept art specialist", initial: "S", runtime: "live", description: "Thoughtful sketchbook collector. Protects visual identity, strong silhouettes and coherent references." },
   { id: "rin", name: "Rin", role: "Composer", initial: "Ri", runtime: "live", description: "Warm, slightly eccentric listener. Plans musical identity, sound cues and adaptive transitions." },
   { id: "mei", name: "Mei", role: "3D artist", initial: "Me", runtime: "live", description: "Patient prop maker. Thinks in silhouettes, topology and engine-ready exports. Uses the bounded Blender tools when available." },
   { id: "koharu", name: "Koharu", role: "Technical artist", initial: "K", runtime: "live", description: "Curious pipeline tinkerer. Connects art to engines and keeps import, scale, materials and performance verifiable." },

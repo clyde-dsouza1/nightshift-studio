@@ -2,6 +2,8 @@
 
 A local Windows desktop AI game studio. Talk to Aki, keep suggestions with Hana, and bring specialists into a separate team conversation. The default workspace has four destinations: **Desk, Notebook, Team room, Game library**. Other tools appear when needed.
 
+The primary collaborators are **Aki, Hana, Nagi and Reina**. Nagi's name is canonical; imported documents calling her Pixel do not rename her. Existing phase numbers follow MASTER-SPEC-v2. The v3 handoff is an additive reference; the [Reina audit](docs/REINA-ADDITION-AUDIT.md) records verified coverage and dependencies, and [Reina results](docs/REINA-RESULTS.md) describes her working capabilities and remaining limits.
+
 ## Use the app
 
 The installed app updates from the private GitHub release feed: it checks on startup, downloads available updates and installs on normal quit. Settings → App updates shows status and offers an explicit restart. A first installation can use the latest private GitHub release. Packaged installers are excluded from source control. This development build is unsigned.
