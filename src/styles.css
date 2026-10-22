@@ -322,6 +322,11 @@
 @media (max-width: 767px) { .icon-button.mobile-only { display: inline-flex; } }
 /* Midnight Sketchbook foundation: real ink strokes, decoration outside reading text. */
 .primary-crew {display:flex;gap:8px;padding:14px 28px 0;flex-shrink:0;}
+.chat-navigation {margin-bottom:18px;}
+.chat-navigation .sidebar-label {padding-left:12px;margin-bottom:5px;}
+.chat-navigation .nav-item {padding-block:8px;}
+.consult-trigger {font-size:12px;color:var(--muted-foreground);padding:8px 12px;border:1px solid var(--border);border-radius:16px;cursor:pointer;list-style:none;}
+.hana-draft {margin-top:14px;padding:16px;border:1px solid var(--border);border-radius:20px;background:color-mix(in srgb,var(--background) 55%,transparent);}
 .primary-crew button {display:flex;align-items:center;gap:7px;padding:5px 16px 5px 7px;border:1px solid transparent;border-radius:22px;color:var(--muted-foreground);font-size:13px;font-weight:700;transition:background 160ms,border-color 160ms,transform 160ms;}
 .primary-crew button:hover {background:var(--surface);transform:translateY(-1px);}
 .primary-crew button[aria-pressed="true"] {background:var(--surface);color:var(--foreground);border-color:var(--border);}

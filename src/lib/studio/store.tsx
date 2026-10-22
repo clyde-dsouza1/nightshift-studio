@@ -77,8 +77,8 @@ function useStudioState(adapterFactory: () => StorageAdapter) {
   useEffect(() => window.nightshift.onRuntime(event => {
     if(event.type==='delta') setRuntimeText(t=>t+(event.text??''));
     if(event.type==='activity') setRuntimeActivity(event.text??'Working…');
-    if(event.type==='team-updated' || event.type==='assets-updated' || event.type==='review-updated' || event.type==='tasks-updated') {
-      void window.nightshift.load().then((loaded: Snapshot) => commit({ ...ref.current, tasks: loaded.tasks, teamRooms: loaded.teamRooms, teamMessages: loaded.teamMessages, assets: loaded.assets, reviews: loaded.reviews }));
+    if(event.type==='team-updated' || event.type==='assets-updated' || event.type==='review-updated' || event.type==='tasks-updated' || event.type==='notebook-updated') {
+      void window.nightshift.load().then((loaded: Snapshot) => commit({ ...ref.current, notes: loaded.notes, noteVersions: loaded.noteVersions, messages: Array.from(new Map([...ref.current.messages,...loaded.messages].map(m=>[m.id,m] as const)).values()), tasks: loaded.tasks, teamRooms: loaded.teamRooms, teamMessages: loaded.teamMessages, assets: loaded.assets, reviews: loaded.reviews }));
     }
   }), []);
 
@@ -229,6 +229,7 @@ function useStudioState(adapterFactory: () => StorageAdapter) {
       if (mention && AGENTS.some(a => a.id === mention[1].toLowerCase())) {
         agentId = mention[1].toLowerCase(); text = text.slice(mention[0].length); updateSettings({ selectedAgentId: agentId });
       }
+      if(agentId!=='nagi'&&(mode==='chill'||mode==='deep-dive'))mode='discuss';
       if (/^\/team\s+/i.test(text)) { await actions.startTeam(text.replace(/^\/team\s+/i, "")); window.dispatchEvent(new CustomEvent("nightshift:team")); return; }
       if (!text.trim()) return;
       const now = Date.now();
@@ -240,10 +241,11 @@ function useStudioState(adapterFactory: () => StorageAdapter) {
       try {
         await window.nightshift.put('messages',m);
         const response=await window.nightshift.run(projectId,agentId,mode,text);
-        upsert('messages',{id:uid('msg'),projectId,agentId,mode,role:response.status==='completed'?'agent':'system',provenance:response.status==='completed'?(response.provenance??'model'):'system',model:response.model,createdAt:Date.now(),text:response.status==='completed'?response.text:('Turn stopped. '+response.text)});
+        upsert('messages',{id:uid('msg'),projectId,agentId,mode,notebookDraft:response.notebookDraft,notebookNoteId:response.notebookNoteId,role:response.status==='completed'?'agent':'system',provenance:response.status==='completed'?(response.provenance??'model'):'system',model:response.model,createdAt:Date.now(),text:response.status==='completed'?response.text:('Turn stopped. '+response.text)});
       }catch(error){upsert('messages',{id:uid('msg'),projectId,agentId,role:'system',provenance:'system',createdAt:Date.now(),text:`${agent?.name ?? "Agent"} could not complete this turn: `+String((error as Error).message)});}
       finally {setBusy(false);setWorkingAgentId(null);setRuntimeText('');setRuntimeActivity('');}
     },
+    declineNotebookOffer(messageId:string){const message=ref.current.messages.find(m=>m.id===messageId&&m.projectId===projectId&&m.agentId==='hana');if(message)upsert('messages',{...message,notebookDeclined:true});},
     async saveNagiIdea(messageId:string,share=false) {
       if(!projectId||busy)return;
       const note=nagiIdea(ref.current,projectId,messageId,share);

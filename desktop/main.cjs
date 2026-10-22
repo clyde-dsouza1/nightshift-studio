@@ -20,6 +20,7 @@ app.whenReady().then(()=>{
  handle('updates:status',()=>({...updates.state}));handle('updates:check',()=>updates.check());handle('updates:preferences',enabled=>updates.preferences(enabled));
  handle('updates:install',async()=>{if(runtime.busy||updates.state.status!=='ready')throw Error('Finish the current task before installing an available update.');await win.webContents.executeJavaScript("window.dispatchEvent(new Event('nightshift:flush')); window.nightshift.load()");store.syncMemory();store.backup();await runtime.shutdown();closing=true;require('electron-updater').autoUpdater.quitAndInstall(true,true);});updates.start();
  const {StudioEngine}=require('./engine.cjs');const engine=new StudioEngine(store,(...args)=>runtime.emit(...args));engine.recover();
+ handle('notebook:accept',(projectId,messageId)=>{if(runtime.busy)throw Error('Wait for Hana to finish first.');const note=require('./hana.cjs').acceptOffer(store,projectId,messageId);runtime.emit('notebook-updated','');return note;});
  handle('tasks:review',(taskId,text)=>engine.review(taskId,text));
  handle('runtime:status',()=>runtime.status());handle('runtime:run',(p,a,m,text)=>m==='implement'?engine.execute(p,a,'implementation',text,()=>runtime.run(p,a,m,text)):runtime.run(p,a,m,text));handle('runtime:stop',()=>runtime.stop());handle('runtime:team',(p,text)=>engine.execute(p,'aki','team-review',text,()=>runtime.runTeam(p,text)));
  handle('runtime:models',provider=>runtime.models(provider));

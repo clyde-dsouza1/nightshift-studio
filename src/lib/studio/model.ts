@@ -26,6 +26,9 @@ export interface AgentProfile {
 }
 
 export interface Message {
+  notebookDraft?: {title:string;body:string;steps:string[];acceptance:string[]};
+  notebookNoteId?: string;
+  notebookDeclined?: boolean;
   id: ID;
   projectId: ID;
   agentId: ID;
