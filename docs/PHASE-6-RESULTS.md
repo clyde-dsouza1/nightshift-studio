@@ -16,4 +16,4 @@ Validation: 42 automated tests, TypeScript checking and production compilation. 
 
 The following phase is Phase 7: Feature Atlas and Hana's sandbox, linking a feature's intent, steps, files and evidence to small clearly labelled interactive explanations.
 
-Deployment: pending packaged-copy and automatic installed-upgrade verification for v0.9.0.
+Deployment: v0.9.0 was published to the private GitHub release feed and installed through v0.8.0's automatic startup check, download and normal-quit installation path. No manual installer was invoked. Packaged-copy research and general desktop checks pass; 55 packaged desktop/frontend files match the local production artifacts. Installed checks confirm v0.9.0, all 16 pre-upgrade records preserved, zero renderer errors, Nagi's chat/artwork, and Research controls in all three primary chats. The installed research engine matches the tested source. The live private update feed reports current with automatic updates enabled.

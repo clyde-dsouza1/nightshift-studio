@@ -4,28 +4,30 @@ A local Windows desktop AI game studio. Talk to Aki, keep suggestions with Hana,
 
 ## Use the app
 
-Install `release/Nightshift Studio Setup 0.2.0.exe`. Installers are local outputs excluded from this repository. This development build is unsigned.
+The installed app updates from the private GitHub release feed: it checks on startup, downloads available updates and installs on normal quit. Settings → App updates shows status and offers an explicit restart. A first installation can use the latest private GitHub release. Packaged installers are excluded from source control. This development build is unsigned.
 
 1. Create a project in the project menu. Choose its real folder with Browse or Settings → Tools. Typed/imported paths do not grant access.
 2. Talk to Aki. Discuss inspects without project writes; Implement confirms the task and works in the selected folder through Codex.
-3. Choose any agent in the conversation header, or start with `@hana`, `@rika`, `@mei`, etc.
-4. Keep ideas in the Notebook. Notes start private. Share one, open Hana's review, then Ask Hana. The offline checklist is under Quick offline check.
+3. Aki, Nagi and Hana have separate sidebar chats. Switch specialists in the conversation header, or start with `@hana`, `@rika`, `@mei`, etc. Check another chat opens same-project history read-only.
+4. Talk ideas through with Hana. She can offer a notebook draft; accept it or directly ask her to write. Drafts remain private and editable. Sharing and approving direction are separate actions. Shared notes can also receive Hana's review; an offline checklist remains available.
 5. Give the Team room a task, use `/team your brief`, or select Bring this to the team from the composer.
 6. Switch dark themes from the header palette. Artwork, motion, models and credentials live in Settings.
+7. Use Research in Aki, Nagi or Hana's header, or `/research your question`. Codex can discover sources; API connections need supplied URLs. Source-backed interpretations, suggestions and limitations save to a shared project note. Details stay collapsed until opened; private/archived notes stop entering future research context.
 
 ## Implemented
 
 - Native Windows app with bundled fonts/assets and persistent local data.
 - Multiple projects, conversations, notes/versions, checklists, briefs, tasks and approved decisions.
 - Five dark themes: Night Lavender, Moonlit Ink, Forest Afterhours, Rosewood, Graphite & Amber.
-- Rounded, fluid surfaces; unfilled theme-tinted line portraits for nine agents; draggable/keyboard-movable context inspector with docking, saved position and reduced motion.
-- Live text conversations for Aki, Hana, Rika, Hotaru, Mio, Sora, Rin, Mei and Koharu, with distinct roles and voices.
+- Rounded, fluid surfaces; unfilled theme-tinted line portraits; draggable/keyboard-movable context inspector with docking, saved position and reduced motion.
+- Live text conversations for Aki, Hana, Nagi, Rika, Hotaru, Mio, Sora, Rin, Mei and Koharu, with distinct roles and voices.
 - Aki's Codex runtime: streaming, activity, stop, project inspection/implementation and supported native approvals.
 - Hana's live note reviews: source version, interpretation, conflicts and next steps. Edits visibly make earlier reviews stale. Creative approval remains deliberate.
 - Actual team handoffs: Aki plans, assigns one or two specialists, passes earlier replies to the next specialist, then summarizes. Separate history saves names, recipients, models and visible messages.
 - Team discussions are capped at four inference turns and six minutes, one task at a time. No recursive spawning. They discuss/review; file implementation starts separately with Aki.
 - Optional routing uses the lighter model you select for specialist reviews and short Hana tasks; main model handles planning/synthesis. Disable it to pin work to the main model. Cost depends on provider/model/plan; the app does not invent savings.
 - The Game library holds selected-project files and HTTPS references, including Blender outputs. App artwork belongs to Settings → Appearance → Studio assets.
+- Bounded project research: at most two model turns and four readable public pages, actual retrieval metadata, source-linked interpretations, protected source records, editable notebook results, simple relevance ranking and 30-day recheck warnings. See [Phase 6 results](docs/PHASE-6-RESULTS.md) for evidence and limits.
 
 ## Connections
 
