@@ -26,6 +26,7 @@ export interface AgentProfile {
 }
 
 export interface Message {
+  researchNoteId?: string;
   notebookDraft?: {title:string;body:string;steps:string[];acceptance:string[]};
   notebookNoteId?: string;
   notebookDeclined?: boolean;
@@ -53,7 +54,21 @@ export interface RefLink {
 
 export type Lifecycle = "draft" | "shared-suggestion" | "discussed" | "approved-direction";
 
+export interface ResearchRecord {
+  schemaVersion:1;
+  question:string;
+  agentId:string;
+  status:"running"|"completed"|"failed"|"interrupted"|"stopped";
+  summary:string;
+  sources:{id:string;url:string;title:string;status:"retrieved"|"unavailable";retrievedAt?:number;excerpt?:string;contentHash?:string;error?:string}[];
+  findings:{text:string;sourceIds:string[]}[];
+  suggestions:string[];
+  limitations:string[];
+  createdAt:number;
+  completedAt?:number;
+}
 export interface Note {
+  research?: ResearchRecord;
   origin?: {agentId:"nagi";messageId:string;conversation:Message[];mode?:Message["mode"];referenceStatus:"unverified"};
   id: ID;
   title: string;
@@ -142,7 +157,7 @@ export interface Decision {
 export interface Task {
   schemaVersion?: 1;
   owner?: string;
-  kind?: "implementation" | "team-review" | "note-review";
+  kind?: "implementation" | "team-review" | "note-review" | "research";
   request?: string;
   context?: unknown;
   dependencies?: string[];

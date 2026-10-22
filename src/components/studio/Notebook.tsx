@@ -4,14 +4,16 @@ import { toast } from "sonner";
 import { useStudio } from "@/lib/studio/store";
 import { AGENTS, isReviewStale, notesForProject, parseMentions, type Note, type Proposal, type ChecklistItem, uid } from "@/lib/studio/model";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import {ResearchCard} from './Research';
 
 type Draft = Pick<Note, "title" | "body" | "checklist" | "links">;
 
-export function Notebook({ rightOpen }: { rightOpen: boolean }) {
+export function Notebook({ rightOpen, initialNoteId }: { rightOpen: boolean; initialNoteId?:string }) {
   const { snap, projectId, actions } = useStudio();
   const [q, setQ] = useState("");
   const [showArchived, setShowArchived] = useState(false);
-  const [selId, setSelId] = useState<string | null>(null);
+  const [selId, setSelId] = useState<string | null>(initialNoteId??null);
+  useEffect(()=>{if(initialNoteId){setSelId(initialNoteId);setShowArchived(false);setQ("");}},[initialNoteId]);
   const notes = useMemo(() => {
     const ql = q.toLowerCase();
     return notesForProject(snap.notes, projectId)
@@ -59,6 +61,7 @@ function Editor({ note }: { note: Note }) {
   const [link, setLink] = useState({ label: "", url: "" });
   const pending = useRef<Draft | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(()=>{if(note.research&&!pending.current)setD({title:note.title,body:note.body,checklist:note.checklist,links:note.links});},[note.research?.status]);
 
   const flush = () => {
     if (pending.current) { actions.saveNote(note.id, pending.current); pending.current = null; setStatus("saved"); }
@@ -109,6 +112,7 @@ function Editor({ note }: { note: Note }) {
         )}
         {note.lifecycle === "approved-direction" && <p className="text-xs text-muted-foreground">Stage is a label. To make this a standing instruction for agents, record it as an approved decision in the Project bible.</p>}
         <textarea className="field min-h-[260px] text-[0.95rem] leading-relaxed" value={d.body} onChange={(e) => edit({ body: e.target.value })} placeholder="Write freely. Mention @aki or @hana — mentions don't start any work." aria-label="Note body" />
+        {note.research&&<ResearchCard note={note}/>}
         {note.origin?.agentId==='nagi'&&<details className="advanced-settings"><summary>Inspiration trail · from Nagi</summary><p className="my-2 text-xs text-muted-foreground">{note.origin.mode==='deep-dive'?'Deep Dive':'Chill Chat'} · references mentioned here remain unverified until checked. Original conversation is preserved below; this idea stays editable.</p>{note.origin.conversation.map(m=><p key={m.id} className="my-3 whitespace-pre-wrap text-sm"><b>{m.role==='user'?'You':'Nagi'}:</b> {m.text}</p>)}</details>}
         {mentions.length > 0 && <p className="text-xs text-muted-foreground">Mentions: {mentions.map((m) => AGENTS.find((a) => a.id === m)?.name).join(", ")} (no action is triggered)</p>}
 

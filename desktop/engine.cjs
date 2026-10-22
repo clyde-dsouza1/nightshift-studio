@@ -5,7 +5,7 @@ function validateTask(task){
  if(task.handoff){const h=task.handoff;if(h.source!=='hana'||h.destination!=='aki'||h.approval!=='proposal-only'||h.originalNote?.audience!=='shared'||h.originalNote?.id!==h.proposal?.noteId||h.originalNote.version!==h.proposal.sourceVersion||h.proposal.projectId!==task.projectId||!Array.isArray(h.approvedDecisionIds))throw Error('Invalid handoff snapshot');}
  if(task.schemaVersion===undefined)return; // Existing planning records retain their legacy schema.
  if(task.schemaVersion!==1)throw Error('Unsupported execution schema');
- if(!TASK_STATES.includes(task.status)||typeof task.projectId!=='string'||typeof task.owner!=='string'||!['implementation','team-review','note-review'].includes(task.kind)||!Array.isArray(task.evidence)||!task.context||task.context.project?.id!==task.projectId||typeof task.request!=='string'||!['unverified','owner-reviewed'].includes(task.verification))throw Error('Invalid execution task');
+ if(!TASK_STATES.includes(task.status)||typeof task.projectId!=='string'||typeof task.owner!=='string'||!['implementation','team-review','note-review','research'].includes(task.kind)||!Array.isArray(task.evidence)||!task.context||task.context.project?.id!==task.projectId||typeof task.request!=='string'||!['unverified','owner-reviewed'].includes(task.verification))throw Error('Invalid execution task');
  if(task.verification==='owner-reviewed'&&!task.evidence.some(e=>e.source==='owner'&&typeof e.text==='string'&&e.text.trim()))throw Error('Review requires owner evidence');
 }
 class StudioEngine {

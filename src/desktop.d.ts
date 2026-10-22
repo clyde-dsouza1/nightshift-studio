@@ -14,6 +14,7 @@ interface Window {nightshift:{
  reviewTask(taskId:string,text:string):Promise<any>;
  run(project:string,agent:string,mode:string,prompt:string):Promise<{text:string;status:string;model?:string;provenance?:"model"|"tool";notebookDraft?:import('./lib/studio/model').Message['notebookDraft'];notebookNoteId?:string}>;
  acceptNotebookOffer(projectId:string,messageId:string):Promise<any>;
+ research(projectId:string,agentId:string,question:string,urls:string[]):Promise<{status:string;text:string;noteId:string}>;
  teamRun(project:string,prompt:string):Promise<any>;stop():Promise<void>;
  reviewNote(project:string,noteId:string):Promise<any>;
  models(provider?:string):Promise<StudioModel[]>;

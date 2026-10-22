@@ -84,6 +84,7 @@ export function Shell() {
   const { snap, settings, projectId, actions, ready, loadError, busy } = useStudio();
   const [view, setView] = useState<View>("desk");
   const [agent, setAgent] = useState<string | null>(null);
+  const [notebookTarget,setNotebookTarget]=useState<string>();
   const [navOpen, setNavOpen] = useState(false);
   const [rosterOpen, setRosterOpen] = useState(false);
   const themeMenu = useRef<HTMLDetailsElement>(null);
@@ -92,7 +93,7 @@ export function Shell() {
   useEffect(() => { document.documentElement.dataset.theme = currentTheme.id; document.documentElement.dataset.motion = settings.reducedMotion ? "reduced" : "full"; }, [currentTheme.id, settings.reducedMotion]);
   useEffect(() => { document.documentElement.dataset.focus = settings.focusMode ? "on" : "off"; }, [settings.focusMode]);
   useEffect(() => { const openTeam = () => setView("team"); window.addEventListener("nightshift:team", openTeam); return () => window.removeEventListener("nightshift:team", openTeam); }, []);
-  useEffect(()=>{const openAgent=()=>setView('desk'),openNotebook=()=>setView('notebook');window.addEventListener('nightshift:notebook',openNotebook);window.addEventListener('nightshift:agent',openAgent);return()=>{window.removeEventListener('nightshift:agent',openAgent);window.removeEventListener('nightshift:notebook',openNotebook);};},[]);
+  useEffect(()=>{const openAgent=()=>setView('desk'),openNotebook=(event:Event)=>{setNotebookTarget((event as CustomEvent<string>).detail);setView('notebook');};window.addEventListener('nightshift:notebook',openNotebook);window.addEventListener('nightshift:agent',openAgent);return()=>{window.removeEventListener('nightshift:agent',openAgent);window.removeEventListener('nightshift:notebook',openNotebook);};},[]);
   const go = (next: View) => { setView(next); setNavOpen(false); };
   if (!ready) return <div className="grid min-h-screen place-items-center text-muted-foreground"><div className="text-center"><Moon className="mx-auto mb-3 h-7 w-7 text-primary" /><p>Opening the studio…</p></div></div>;
   const rightOpen = settings.rightPanelOpen;
@@ -117,7 +118,7 @@ export function Shell() {
       {loadError && <p role="alert" className="bg-destructive/20 px-6 py-2 text-sm">Could not open local storage ({loadError}). Export a backup before closing.</p>}
       <main className={`studio-content view-${view}`}>
         {!settings.hideArtwork && ["desk", "team", "notebook"].includes(view) && <AgentArtwork key={artId} agentId={artId} />}
-        <div className="relative z-[1] h-full min-h-0">{!projectId && !["settings", "memory"].includes(view) ? <div className="grid h-full place-items-center p-8 text-center"><div><p className="font-display text-2xl">A fresh page.</p><p className="mt-2 text-sm text-muted-foreground">Create a game project from the project menu to settle in.</p></div></div> : view === "desk" ? <Desk rightOpen={rightOpen} /> : view === "team" ? <TeamView /> : view === "notebook" ? <Notebook rightOpen={rightOpen} /> : view === "inbox" ? <InboxView go={setView} /> : view === "bible" ? <BibleView /> : view === "assets" ? <AssetsView /> : view === "memory" ? <MemoryView /> : <SettingsView />}</div>
+        <div className="relative z-[1] h-full min-h-0">{!projectId && !["settings", "memory"].includes(view) ? <div className="grid h-full place-items-center p-8 text-center"><div><p className="font-display text-2xl">A fresh page.</p><p className="mt-2 text-sm text-muted-foreground">Create a game project from the project menu to settle in.</p></div></div> : view === "desk" ? <Desk rightOpen={rightOpen} /> : view === "team" ? <TeamView /> : view === "notebook" ? <Notebook rightOpen={rightOpen} initialNoteId={notebookTarget} /> : view === "inbox" ? <InboxView go={setView} /> : view === "bible" ? <BibleView /> : view === "assets" ? <AssetsView /> : view === "memory" ? <MemoryView /> : <SettingsView />}</div>
       </main>
     </div>
     <Dialog open={rosterOpen} onOpenChange={setRosterOpen}><DialogContent><DialogHeader><DialogTitle>Your studio crew</DialogTitle><DialogDescription>Different specialties. One shared project direction.</DialogDescription></DialogHeader><div className="grid max-h-[60vh] grid-cols-2 gap-2 overflow-y-auto">{AGENTS.map((a) => <button key={a.id} className="roster-card" onClick={() => { setRosterOpen(false); setAgent(a.id); }}><span className="agent-initial">{a.initial}</span><span><span className="block font-bold">{a.name}</span><span className="text-xs text-muted-foreground">{a.role}</span></span></button>)}</div></DialogContent></Dialog>

@@ -77,7 +77,7 @@ function useStudioState(adapterFactory: () => StorageAdapter) {
   useEffect(() => window.nightshift.onRuntime(event => {
     if(event.type==='delta') setRuntimeText(t=>t+(event.text??''));
     if(event.type==='activity') setRuntimeActivity(event.text??'Working…');
-    if(event.type==='team-updated' || event.type==='assets-updated' || event.type==='review-updated' || event.type==='tasks-updated' || event.type==='notebook-updated') {
+    if(event.type==='team-updated' || event.type==='assets-updated' || event.type==='review-updated' || event.type==='tasks-updated' || event.type==='notebook-updated' || event.type==='research-updated') {
       void window.nightshift.load().then((loaded: Snapshot) => commit({ ...ref.current, notes: loaded.notes, noteVersions: loaded.noteVersions, messages: Array.from(new Map([...ref.current.messages,...loaded.messages].map(m=>[m.id,m] as const)).values()), tasks: loaded.tasks, teamRooms: loaded.teamRooms, teamMessages: loaded.teamMessages, assets: loaded.assets, reviews: loaded.reviews }));
     }
   }), []);
@@ -223,6 +223,14 @@ function useStudioState(adapterFactory: () => StorageAdapter) {
       if (patch.status) log(`project.${patch.status === "archived" ? "archived" : "restored"}`, `${patch.status === "archived" ? "Archived" : "Restored"} project “${p.name}”`, id);
       if (patch.currentGoal !== undefined && patch.currentGoal !== p.currentGoal) log("project.goal", `Goal set: ${patch.currentGoal}`, id);
     },
+    async researchQuestion(agentId:string,question:string,urls:string[]=[]){
+      if(!projectId||busy||!question.trim())return;
+      upsert('messages',{id:uid('msg'),projectId,agentId,role:'user',text:'Research: '+question,provenance:'user',createdAt:Date.now()});
+      setBusy(true);setWorkingAgentId(agentId);setRuntimeText('');setRuntimeActivity('Starting bounded research…');
+      try{const result=await window.nightshift.research(projectId,agentId,question,urls);const loaded=await window.nightshift.load();commit({...ref.current,notes:loaded.notes,noteVersions:loaded.noteVersions,tasks:loaded.tasks});upsert('messages',{id:uid('msg'),projectId,agentId,role:result.status==='completed'?'agent':'system',text:result.status==='completed'?'Research saved to this project. Findings are interpretations to review; suggestions are separate.':result.text,researchNoteId:result.noteId,provenance:'tool',createdAt:Date.now()});}
+      catch(error){upsert('messages',{id:uid('msg'),projectId,agentId,role:'system',text:'Research could not start: '+(error as Error).message,provenance:'system',createdAt:Date.now()});}
+      finally{setBusy(false);setWorkingAgentId(null);setRuntimeText('');setRuntimeActivity('');}
+    },
     async sendMessage(agentId: ID, text: string, mode: "discuss" | "implement" | "chill" | "deep-dive") {
       if (!projectId || busy) return;
       const mention = text.match(/^@([a-z]+)\s+/i);
@@ -231,6 +239,7 @@ function useStudioState(adapterFactory: () => StorageAdapter) {
       }
       if(agentId!=='nagi'&&(mode==='chill'||mode==='deep-dive'))mode='discuss';
       if (/^\/team\s+/i.test(text)) { await actions.startTeam(text.replace(/^\/team\s+/i, "")); window.dispatchEvent(new CustomEvent("nightshift:team")); return; }
+      if(/^\/research\s+/i.test(text)){await actions.researchQuestion(agentId,text.replace(/^\/research\s+/i,''));return;}
       if (!text.trim()) return;
       const now = Date.now();
       const m: Message = { id: uid("msg"), projectId, agentId, role: "user", text, mode, provenance: "user", createdAt: now };

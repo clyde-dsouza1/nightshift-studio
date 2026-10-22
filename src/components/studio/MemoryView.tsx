@@ -48,7 +48,7 @@ export function MemoryView() {
           {ctx.truncated && <span className="chip text-peach">Trimmed to budget</span>}
         </div>
         <pre className="mt-3 max-h-80 overflow-auto whitespace-pre-wrap rounded-xl bg-background p-3 font-sans text-xs text-muted-foreground">{ctx.text || "(nothing yet)"}</pre>
-        <p className="mt-2 text-[11px] text-muted-foreground">This exact bounded text is what a model call would receive. No model is connected, so nothing is sent today.</p>
+        <p className="mt-2 text-[11px] text-muted-foreground">Local note-selection preview. Live calls also use recent conversations and relevant saved research. This preview makes no model call.</p>
       </section>
 
       <ExportControls />
