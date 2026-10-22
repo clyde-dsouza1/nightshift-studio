@@ -76,8 +76,8 @@ function useStudioState(adapterFactory: () => StorageAdapter) {
   useEffect(() => window.nightshift.onRuntime(event => {
     if(event.type==='delta') setRuntimeText(t=>t+(event.text??''));
     if(event.type==='activity') setRuntimeActivity(event.text??'Working…');
-    if(event.type==='team-updated' || event.type==='assets-updated' || event.type==='review-updated') {
-      void window.nightshift.load().then((loaded: Snapshot) => commit({ ...ref.current, teamRooms: loaded.teamRooms, teamMessages: loaded.teamMessages, assets: loaded.assets, reviews: loaded.reviews }));
+    if(event.type==='team-updated' || event.type==='assets-updated' || event.type==='review-updated' || event.type==='tasks-updated') {
+      void window.nightshift.load().then((loaded: Snapshot) => commit({ ...ref.current, tasks: loaded.tasks, teamRooms: loaded.teamRooms, teamMessages: loaded.teamMessages, assets: loaded.assets, reviews: loaded.reviews }));
     }
   }), []);
 
@@ -346,6 +346,7 @@ function useStudioState(adapterFactory: () => StorageAdapter) {
       upsert("proposals", res.proposal);
       const now = Date.now();
       const task: Task = { id: `task_${p.id}`, projectId: p.projectId, title: `Scope proposal: ${p.goal}`, detail: `Waiting for Aki to scope this against current direction. Proposal only — not approval, not execution.\n\nGoal: ${p.goal}\nBoundaries: ${p.boundaries}\nDependencies: ${p.dependencies || "—"}\nAcceptance:\n${p.acceptance || "—"}`, status: "queued", sourceProposalId: p.id, createdAt: now, updatedAt: now };
+      task.handoff = {source:"hana",destination:"aki",originalNote:structuredClone(source),proposal:structuredClone(res.proposal),approvedDecisionIds:ref.current.decisions.filter(d=>d.status==='approved'&&(d.projectId===null||d.projectId===p.projectId)).map(d=>d.id),approval:"proposal-only"};
       if (!ref.current.tasks.some((t) => t.id === task.id)) upsert("tasks", task);
       upsert("messages", { id: uid("msg"), projectId: p.projectId, agentId: "aki", role: "system", provenance: "system", createdAt: now, text: `Proposal received from Hana's notebook: “${p.goal}” (note v${p.sourceVersion}). Queued for your discussion with Aki. No implementation has started.` });
       log("proposal.sent", `Sent proposal “${p.goal}” to Aki`, p.projectId, "user", p.id);
@@ -354,6 +355,7 @@ function useStudioState(adapterFactory: () => StorageAdapter) {
     updateTask(id: ID, status: Task["status"]) {
       const t = ref.current.tasks.find((x) => x.id === id);
       if (!t) return;
+      if (t.schemaVersion === 1) return;
       upsert("tasks", { ...t, status, updatedAt: Date.now() });
       log(`task.${status}`, `Task “${t.title}” → ${status}`, t.projectId, "user", id);
     },

@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { useStudio } from "@/lib/studio/store";
 import { AGENTS, type Task } from "@/lib/studio/model";
 import { FloatingPanel } from "./FloatingPanel";
+import { TaskDetails } from "./TaskDetails";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 
 export function Desk({ rightOpen }: { rightOpen: boolean }) {
@@ -66,6 +67,6 @@ export function Desk({ rightOpen }: { rightOpen: boolean }) {
         <div><p className="eyebrow mb-2">Approved direction</p><ul className="space-y-2 text-sm">{decisions.map((d) => <li key={d.id} className="flex gap-2"><CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-sage" />{d.title}</li>)}{decisions.length === 0 && <li className="text-muted-foreground">No directions approved yet.</li>}</ul></div>
       </div>
     </FloatingPanel>}
-    <Dialog open={!!task} onOpenChange={(open) => !open && setTask(null)}><DialogContent>{task && (() => { const t = snap.tasks.find((x) => x.id === task.id) ?? task; return <><DialogHeader><DialogTitle>{t.title}</DialogTitle><DialogDescription>{t.status} · {new Date(t.createdAt).toLocaleString()}</DialogDescription></DialogHeader><pre className="max-h-72 overflow-auto whitespace-pre-wrap font-sans text-sm text-muted-foreground">{t.detail}</pre><p className="text-xs text-muted-foreground">A planning record. Discuss it with Aki to begin work. These controls update the record.</p><div className="flex justify-end gap-2"><button className="btn" disabled={t.status !== "queued"} onClick={() => actions.updateTask(t.id, "stopped")}><Square className="h-3 w-3" />Stop</button><button className="btn" disabled={t.status === "queued"} onClick={() => actions.updateTask(t.id, "queued")}>Re-queue</button><button className="btn btn-primary" disabled={t.status === "done"} onClick={() => actions.updateTask(t.id, "done")}>Mark done</button></div></>; })()}</DialogContent></Dialog>
+    <Dialog open={!!task} onOpenChange={(open) => !open && setTask(null)}><DialogContent>{task && (() => { const t = snap.tasks.find((x) => x.id === task.id) ?? task; return <TaskDetails task={t} />; })()}</DialogContent></Dialog>
   </div>;
 }

@@ -136,11 +136,24 @@ export interface Decision {
 }
 
 export interface Task {
+  schemaVersion?: 1;
+  owner?: string;
+  kind?: "implementation" | "team-review" | "note-review";
+  request?: string;
+  context?: unknown;
+  dependencies?: string[];
+  verification?: "unverified" | "owner-reviewed";
+  evidence?: {id:string;source:"owner";text:string;createdAt:number}[];
+  result?: {text:string;model?:string};
+  error?: string;
+  completedAt?: number;
+  handoff?: {source:string;destination:string;originalNote:Note;proposal:Proposal;approvedDecisionIds:string[];approval:"proposal-only"};
+  operations?: {type:string;state:string;itemId?:string;exitCode?:number;recordedAt:number}[];
   id: ID;
   projectId: ID;
   title: string;
   detail: string;
-  status: "queued" | "stopped" | "done";
+  status: "queued" | "running" | "completed" | "failed" | "stopped" | "needs-review" | "done";
   sourceProposalId?: ID;
   createdAt: number;
   updatedAt: number;
@@ -512,6 +525,7 @@ export function stripPrivate(s: Snapshot): Snapshot {
     notes: s.notes.filter((n) => !priv.has(n.id)),
     noteVersions: s.noteVersions.filter((v) => !priv.has(v.noteId)),
     reviews: s.reviews.filter((r) => !priv.has(r.noteId)),
+    tasks: s.tasks.map(task => ({...task,context:task.schemaVersion===1?{project:{id:task.projectId}}:undefined,handoff:task.handoff && !priv.has(task.handoff.originalNote.id) ? task.handoff : undefined})),
   };
 }
 

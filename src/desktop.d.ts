@@ -6,6 +6,7 @@ interface Window {nightshift:{
  info():Promise<{dataDir:string;memoryDir:string;database:string;mirrorError:string|null}>;
  pickFolder():Promise<string|null>;openData():Promise<string>;backup():Promise<string>;
  runtimeStatus():Promise<StudioConnection>;
+ reviewTask(taskId:string,text:string):Promise<any>;
  run(project:string,agent:string,mode:string,prompt:string):Promise<{text:string;status:string;model?:string;provenance?:"model"|"tool"}>;
  teamRun(project:string,prompt:string):Promise<any>;stop():Promise<void>;
  reviewNote(project:string,noteId:string):Promise<any>;
