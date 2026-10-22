@@ -9,6 +9,7 @@ import { Switch } from "@/components/ui/switch";
 import { SaveBadge } from "./Shell";
 import { AgentArtwork } from "./AgentArtwork";
 import { LanguageSettings } from "./LanguageSettings";
+import { UpdateSettings } from "./UpdateSettings";
 
 function download(name: string, text: string, type: string) {
   const url = URL.createObjectURL(new Blob([text], { type }));
@@ -125,6 +126,7 @@ export function SettingsView() {
     <div className="settings-tabs" role="tablist" aria-label="Settings categories">{tabs.map((item) => <button role="tab" aria-selected={tab === item.id} aria-controls={`settings-${item.id}`} id={`tab-${item.id}`} key={item.id} onClick={() => setTab(item.id)} className={tab === item.id ? "is-active" : ""}><item.icon className="h-4 w-4" />{item.label}</button>)}</div>
     <div id={`settings-${tab}`} role="tabpanel" aria-labelledby={`tab-${tab}`} className="settings-sections">
       {tab === "appearance" && <>
+        <UpdateSettings />
         <LanguageSettings />
         <section className="settings-card"><div className="section-heading"><h3>Afterhours, in your colors</h3><p>Every theme stays dark. Changes settle in immediately.</p></div><div className="theme-grid">{THEMES.map((theme) => <button key={theme.id} className={`theme-card ${theme.id === currentTheme.id ? "is-active" : ""}`} aria-pressed={theme.id === currentTheme.id} onClick={() => actions.updateSettings({ theme: theme.id })}><span className="theme-preview" style={{ background: theme.canvas }}><span style={{ background: theme.accent }} /><i style={{ borderColor: theme.accent }} /><em style={{ background: theme.accent }} />{theme.id === currentTheme.id && <Check className="h-4 w-4" style={{ color: theme.accent }} />}</span><span className="block text-sm font-bold">{theme.name}</span><span className="block text-xs text-muted-foreground">{theme.description}</span></button>)}</div></section>
         <section className="settings-card space-y-5"><h3>Keep it comfortable</h3><label className="setting-toggle"><span><b>Character artwork</b><small>Line portraits along the conversation's right edge.</small></span><Switch checked={!settings.hideArtwork} onCheckedChange={(value) => actions.updateSettings({ hideArtwork: !value })} aria-label="Show character artwork" /></label><label className="setting-toggle"><span><b>Gentler motion</b><small>Reduce movement and animated transitions.</small></span><Switch checked={settings.reducedMotion ?? false} onCheckedChange={(value) => actions.updateSettings({ reducedMotion: value })} aria-label="Reduce motion" /></label><button className="btn btn-ghost text-xs" onClick={() => actions.updateSettings({ panelPosition: undefined, panelDocked: false, rightPanelOpen: false })}>Reset the floating workspace</button></section>

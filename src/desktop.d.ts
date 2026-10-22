@@ -2,6 +2,11 @@ type StudioModel = {id:string;name:string;isDefault?:boolean};
 type StudioConnection = {available?:boolean;connected:boolean;description:string};
 type StudioIntegrations = {blender:{available:boolean;path?:string;version?:string};project:{engine:string;version?:string;descriptor?:string;assetsPath?:string;liveEditor:boolean;details:string}};
 interface Window {nightshift:{
+ updateStatus():Promise<import('./components/studio/UpdateSettings').UpdateState>;
+ checkUpdates():Promise<import('./components/studio/UpdateSettings').UpdateState>;
+ updatePreferences(enabled:boolean):Promise<import('./components/studio/UpdateSettings').UpdateState>;
+ installUpdate():Promise<void>;
+ onUpdate(callback:(state:import('./components/studio/UpdateSettings').UpdateState)=>void):()=>void;
  load():Promise<any>;put(store:string,record:any):Promise<void>;replace(snapshot:any):Promise<void>;
  info():Promise<{dataDir:string;memoryDir:string;database:string;mirrorError:string|null}>;
  pickFolder():Promise<string|null>;openData():Promise<string>;backup():Promise<string>;

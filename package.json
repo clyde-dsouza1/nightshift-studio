@@ -1,7 +1,7 @@
 {
   "name": "nightshift-studio",
   "productName": "Nightshift Studio",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "private": true,
   "main": "desktop/main.cjs",
   "scripts": {
@@ -19,6 +19,7 @@
     "@radix-ui/react-tooltip": "^1.4.1",
     "@tailwindcss/vite": "^4.3.3",
     "clsx": "^2.1.1",
+    "electron-updater": "^6.8.9",
     "lucide-react": "^0.468.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
@@ -60,6 +61,13 @@
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true
+    },
+    "publish": {
+      "private": true,
+      "repo": "nightshift-studio",
+      "provider": "github",
+      "owner": "clyde-dsouza1",
+      "releaseType": "release"
     }
   }
 }

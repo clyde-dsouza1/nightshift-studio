@@ -1,0 +1,28 @@
+name: Publish Windows update
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+    paths: ['src/**', 'desktop/**', 'public/**', 'package.json', 'package-lock.json', 'scripts/publish-release.cjs', '.github/workflows/release.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: windows-release
+  cancel-in-progress: false
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npx tsc --noEmit
+      - run: npm run package -- --publish never
+      - run: node scripts/publish-release.cjs
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

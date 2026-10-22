@@ -1,0 +1,12 @@
+// Publish packaged updates only; credentials stay in process memory.
+const fs=require('node:fs'),path=require('node:path');
+const {githubCredential}=require('../desktop/updates.cjs');
+(async()=>{const token=process.env.GH_TOKEN||await githubCredential(),version=require('../package.json').version,base='https://api.github.com/repos/clyde-dsouza1/nightshift-studio',headers={Authorization:'Bearer '+token,Accept:'application/vnd.github+json','User-Agent':'Nightshift-release','X-GitHub-Api-Version':'2022-11-28'};
+ async function api(url,options={}){const r=await fetch(url,{...options,headers:{...headers,...options.headers}});if(!r.ok)throw Error('GitHub release request failed: '+r.status);return r.json();}
+ let release;const existing=await fetch(base+'/releases/tags/v'+version,{headers});if(existing.ok){release=await existing.json();if(!release.draft){console.log('Release already published: '+release.html_url);return;}}else if(existing.status!==404)throw Error('GitHub release lookup failed: '+existing.status);
+ const dir=path.resolve(__dirname,'../release'),files=['Nightshift Studio Setup '+version+'.exe','Nightshift Studio Setup '+version+'.exe.blockmap','latest.yml'];for(const name of files)if(!fs.existsSync(path.join(dir,name)))throw Error('Missing release artifact: '+name);
+ release=release||await api(base+'/releases',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({tag_name:'v'+version,target_commitish:'main',name:'Nightshift Studio '+version,draft:true,prerelease:false,body:'Windows desktop update. Download the installer, or use Settings → App updates in Nightshift Studio. Existing studio data is preserved.'})});
+ const uploadBase=release.upload_url.replace(/\{.*$/,'');if(new URL(uploadBase).hostname!=='uploads.github.com')throw Error('Unexpected upload host');
+ for(const name of files){if(release.assets.some(a=>a.name===name))continue;const file=fs.readFileSync(path.join(dir,name));await api(uploadBase+'?name='+encodeURIComponent(name),{method:'POST',headers:{'Content-Type':name.endsWith('.yml')?'text/yaml':'application/octet-stream','Content-Length':String(file.length)},body:file});console.log('Uploaded '+name);}
+ release=await api(base+'/releases/'+release.id,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({draft:false})});console.log('Published '+release.html_url);
+})().catch(error=>{console.error(error.message);process.exitCode=1;});

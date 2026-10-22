@@ -1,6 +1,6 @@
 const {app,BrowserWindow,ipcMain,dialog,shell,safeStorage,nativeImage}=require('electron');
 const path=require('node:path'),fs=require('node:fs');const {pathToFileURL}=require('node:url');const {Store}=require('./store.cjs');
-let store,win,runtime,closing=false;
+let store,win,runtime,updates,closing=false;
 app.setName('Nightshift Studio');
 app.setPath('userData',process.env.NIGHTSHIFT_DATA_DIR||path.join(app.getPath('appData'),'Nightshift Studio'));
 if(!app.requestSingleInstanceLock())app.quit();
@@ -16,6 +16,9 @@ app.whenReady().then(()=>{
  const {Vault,Providers}=require('./providers.cjs');const vault=new Vault(store.dir,safeStorage),providers=new Providers(vault);
  const {Integrations}=require('./integrations.cjs');const integrations=new Integrations(store);
  const {Runtime}=require('./runtime.cjs');runtime=new Runtime(store,win,providers,integrations);
+ const {StudioUpdates}=require('./updates.cjs');updates=new StudioUpdates({updater:require('electron-updater').autoUpdater,version:app.getVersion(),dir:store.dir,packaged:app.isPackaged&&!process.env.NIGHTSHIFT_DATA_DIR,notify:state=>{if(!win.isDestroyed())win.webContents.send('updates:event',state);}});
+ handle('updates:status',()=>({...updates.state}));handle('updates:check',()=>updates.check());handle('updates:preferences',enabled=>updates.preferences(enabled));
+ handle('updates:install',async()=>{if(runtime.busy||updates.state.status!=='ready')throw Error('Finish the current task before installing an available update.');await win.webContents.executeJavaScript("window.dispatchEvent(new Event('nightshift:flush')); window.nightshift.load()");store.syncMemory();store.backup();await runtime.shutdown();closing=true;require('electron-updater').autoUpdater.quitAndInstall(false,true);});updates.start();
  const {StudioEngine}=require('./engine.cjs');const engine=new StudioEngine(store,(...args)=>runtime.emit(...args));engine.recover();
  handle('tasks:review',(taskId,text)=>engine.review(taskId,text));
  handle('runtime:status',()=>runtime.status());handle('runtime:run',(p,a,m,text)=>m==='implement'?engine.execute(p,a,'implementation',text,()=>runtime.run(p,a,m,text)):runtime.run(p,a,m,text));handle('runtime:stop',()=>runtime.stop());handle('runtime:team',(p,text)=>engine.execute(p,'aki','team-review',text,()=>runtime.runTeam(p,text)));
@@ -32,4 +35,4 @@ app.whenReady().then(()=>{
  win.on('close',event=>{if(!closing){event.preventDefault();closing=true;(async()=>{try{await runtime.shutdown();await win.webContents.executeJavaScript("window.dispatchEvent(new Event('nightshift:flush')); window.nightshift.load()");store.syncMemory();store.backup();}catch{}finally{win.close();}})();}});
  win.once('ready-to-show',()=>win.show());win.loadFile(index);win.webContents.on('did-fail-load',(_e,code,description)=>fs.writeFileSync(path.join(store.dir,'launch-error.txt'),code+' '+description));
 });
-app.on('window-all-closed',()=>app.quit());app.on('will-quit',()=>{runtime?.close();runtime=null;store?.close();store=null;});
+app.on('window-all-closed',()=>app.quit());app.on('will-quit',()=>{updates?.close();runtime?.close();runtime=null;store?.close();store=null;});

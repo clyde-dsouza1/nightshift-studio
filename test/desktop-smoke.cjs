@@ -24,6 +24,9 @@ const {_electron:electron}=require('playwright');const path=require('node:path')
  await app.evaluate(({dialog},file)=>{dialog.showOpenDialog=async()=>({canceled:false,filePaths:[file]});},path.join(folder,'dash.gdshader'));
  await page.getByRole('button',{name:'Game library',exact:true}).click();await page.getByRole('button',{name:'Add game asset',exact:true}).click();await page.getByRole('heading',{name:'dash.gdshader',exact:true}).waitFor();assert.equal(await page.getByText(/Aki — lavender/).count(),0);
  await page.getByRole('button',{name:'Settings & status',exact:true}).click();
+ await page.getByRole('heading',{name:'App updates · v'+require('../package.json').version,exact:true}).waitFor();
+ await page.getByRole('switch',{name:'Automatic app updates',exact:true}).click();assert.equal((await page.evaluate(()=>window.nightshift.updateStatus())).enabled,false);
+ await page.getByRole('switch',{name:'Automatic app updates',exact:true}).click();
  await page.getByRole('button',{name:'Unfiltered',exact:true}).click();
  await page.getByText('Individual voices & examples',{exact:true}).click();
  await page.getByLabel('Language agent',{exact:true}).selectOption('nagi');
