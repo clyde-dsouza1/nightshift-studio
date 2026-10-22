@@ -6,6 +6,7 @@ const {_electron:electron}=require('playwright');const path=require('node:path')
  const current=await page.evaluate(()=>window.nightshift.load()),folder=path.join(info.dataDir,'backups');const backups=fs.readdirSync(folder).filter(n=>n.endsWith('.json')).sort().reverse();let old;
  for(const name of backups){const b=JSON.parse(fs.readFileSync(path.join(folder,name),'utf8'));if(b.schemaVersion===1){old=b.data;break;}}
  let preserved=0;if(old){for(const store of ['projects','notes','noteVersions','messages','decisions','proposals','tasks'])for(const record of old[store]||[]){assert.deepEqual(current[store].find(r=>r.id===record.id),record);preserved++;}}
+ if(process.env.NIGHTSHIFT_PREVIEW_THEME==='1'){await page.getByLabel('Choose theme',{exact:true}).click();await page.getByRole('button',{name:'Midnight Sketchbook',exact:true}).click();assert.equal(await page.evaluate(()=>document.documentElement.dataset.theme),'sketchbook');}
  await page.screenshot({animations:'disabled',path:path.resolve(__dirname,'../../nightshift-installed.png')});assert.deepEqual(errors,[]);console.log('INSTALLED CHECK PASS:',JSON.stringify({version,realDataFolder:true,recordsPreservedFromPreviousBuild:preserved,rendererErrors:errors.length}));
  }finally{await app.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

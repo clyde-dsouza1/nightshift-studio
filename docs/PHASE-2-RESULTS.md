@@ -11,3 +11,5 @@ Validation: TypeScript passed; 19 automated tests passed; production build passe
 This is an integrated foundation, not the entire visual product. No Figma mockup was required for this bounded change. The advanced milestone graph, visual sandbox and three-primary-agent navigation remain later work. No fake presence or task animations added.
 
 Phase 3 next: validated project/task/handoff/feature contracts, reliable task states and evidence links, built on existing storage rather than replacing it.
+
+Windows v0.4.0 built and installed successfully (installer exit 0). The packaged executable passed the expanded smoke flow. Installed-copy validation confirmed version 0.4.0, the real data directory, all eight historical records preserved and zero renderer errors. Midnight Sketchbook was selected through the UI for the owner's preview. The final build uses rounded typography per owner correction, not cursive. Runtime dependency audit reports no vulnerabilities; development tooling reports eight moderate findings and was not force-upgraded in this visual milestone.
