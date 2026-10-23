@@ -24,7 +24,7 @@ export function Notebook({ rightOpen, initialNoteId }: { rightOpen: boolean; ini
   const sel = snap.notes.find((n) => n.id === selId && (n.scope === "studio" || n.projectId === projectId)) ?? notes[0] ?? null;
 
   return (
-    <div className="flex h-full min-h-0 flex-col md:flex-row">
+    <div className="notebook-workspace flex h-full min-h-0 flex-col md:flex-row">
       <section className="flex max-h-[40vh] shrink-0 flex-col border-b md:max-h-none md:w-72 md:border-b-0 md:border-r" aria-label="Notes list">
         <div className="space-y-2 p-3">
           <div className="flex gap-2">

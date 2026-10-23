@@ -3,3 +3,4 @@ import '@fontsource/nunito/400.css';import '@fontsource/nunito/600.css';import '
 import {StudioProvider} from './lib/studio/store';import {Shell} from './components/studio/Shell';import {createDesktopAdapter} from './lib/studio/repo';
 import {StartupAnimation} from './components/studio/StartupAnimation';
 createRoot(document.getElementById('root')).render(<StudioProvider adapterFactory={createDesktopAdapter}><Shell/><StartupAnimation/><Toaster theme="dark" position="bottom-center"/></StudioProvider>);
+import './gesture.css';

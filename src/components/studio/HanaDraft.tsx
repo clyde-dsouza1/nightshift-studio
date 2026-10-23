@@ -1,5 +1,24 @@
-import {useState} from 'react';
-import {toast} from 'sonner';
-import type {Message} from '@/lib/studio/model';
-import {useStudio} from '@/lib/studio/store';
-export function HanaDraft({message}:{message:Message}){const {projectId,actions,busy}=useStudio();const [saving,setSaving]=useState(false);const draft=message.notebookDraft;if(!draft||message.notebookDeclined)return null;return <section className="hana-draft"><p className="eyebrow">{message.notebookNoteId?'Written to notebook':'Hana’s notebook suggestion'}</p><p className="mt-2 font-bold">{draft.title}</p><ol className="my-3 list-decimal space-y-1 pl-5 text-sm">{draft.steps.slice(0,4).map((step,i)=><li key={i}>{step}</li>)}</ol><p className="text-xs text-muted-foreground">Editable draft · {draft.acceptance.length} acceptance checks · no development starts</p><div className="idea-actions">{message.notebookNoteId?<button onClick={()=>window.dispatchEvent(new CustomEvent('nightshift:notebook',{detail:message.notebookNoteId}))}>Open notebook</button>:<><button disabled={busy||saving} onClick={async()=>{if(!projectId)return;setSaving(true);try{await window.nightshift.acceptNotebookOffer(projectId,message.id);toast.success('Hana wrote the notebook draft.');}catch(e){toast.error((e as Error).message);}finally{setSaving(false);}}}>Write to notebook</button><button disabled={saving} onClick={()=>actions.declineNotebookOffer(message.id)}>Not now</button></>}</div></section>;}
+import { useState } from 'react';
+import { Check, ArrowUpRight } from 'lucide-react';
+import { toast } from 'sonner';
+import type { Message } from '@/lib/studio/model';
+import { useStudio } from '@/lib/studio/store';
+export function HanaDraft({ message }: { message: Message }) {
+  const { projectId, actions, busy } = useStudio();
+  const [saving, setSaving] = useState(false);
+  if (!message.notebookDraft || message.notebookDeclined) return null;
+  if (message.notebookNoteId) return <div className="hana-confirmation is-kept"><Check size={13} /><span>Kept in your studio notebook.</span><button onClick={() => window.dispatchEvent(new CustomEvent('nightshift:notebook', { detail: message.notebookNoteId }))}>Open notebook <ArrowUpRight size={12} /></button></div>;
+  return <div className="hana-confirmation" aria-label="Notebook confirmation">
+    <span className="sr-only">Keep this in your studio notebook?</span>
+    <button className="confirm-write" disabled={busy || saving} onClick={async () => {
+      if (!projectId) return;
+      setSaving(true);
+      try {
+        await window.nightshift.acceptNotebookOffer(projectId, message.id);
+        window.dispatchEvent(new CustomEvent('nightshift:reaction', { detail: { agentId: 'hana', cell: 3, label: 'Kept. Nice and tidy.' } }));
+      } catch (error) { toast.error((error as Error).message); }
+      finally { setSaving(false); }
+    }}>{saving ? 'Writing…' : 'Write to notebook'}</button>
+    <button disabled={busy || saving} onClick={() => actions.declineNotebookOffer(message.id)}>Not now</button>
+  </div>;
+}

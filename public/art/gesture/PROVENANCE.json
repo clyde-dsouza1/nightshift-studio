@@ -1,0 +1,9 @@
+{
+  "source": "Original Nightshift images generated with the built-in image tool, reviewed in Gesture Notes v7.",
+  "portraits": "White ink-study paper is removed at render time by a luminance-to-alpha SVG mask; source rasters are unchanged.",
+  "nagiCleanup": {
+    "prompt": "Use case: precise-object-edit. Clean this approved original Nagi app portrait for a production monochrome ink outline. Preserve EXACT pose, head angle, adult face, black twin-braid hairstyle shapes, shoulder silhouette, striped sleeves, crossed low arms, all contour geometry. Change ONLY FILLS: replace all solid black/green hair and braid interior fills and every grey/black shadow region with pure white, keeping their outer BLACK INK contours and a SMALL number of irregular internal black lines. All regions must be UNFILLED white bounded by broken hand-ink lines, no shaded or hatched areas. The entire background stays pure flat white. No texture, no new costume, no new pose, no glow, no labels, no transparency. Preserve canvas landscape1536x1024 and character placement. This must read like the same drawing with color/shadow fill removed, not a redesigned face.",
+    "sourceFilename": "exec-e2701c40-7e14-4596-86fa-dfaea085dc44.png"
+  },
+  "stickers": "Four 2x2 acting sheets, muted color paper sticker treatment; not grid-perfect pixel sprite exports."
+}

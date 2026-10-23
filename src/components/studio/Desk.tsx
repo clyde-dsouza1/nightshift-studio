@@ -1,8 +1,10 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Send, Square, CheckCircle2, Clock, ChevronDown, MoreHorizontal, Users, ArrowUpRight } from "lucide-react";
 import { toast } from "sonner";
 import { useStudio } from "@/lib/studio/store";
 import { AGENTS, type Task } from "@/lib/studio/model";
+import { AgentReaction } from "./AgentReaction";
+import { turnPage } from "@/lib/studio/motion";
 import { FloatingPanel } from "./FloatingPanel";
 import { TaskDetails } from "./TaskDetails";
 import { HanaDraft } from './HanaDraft';
@@ -17,10 +19,13 @@ export function Desk({ rightOpen }: { rightOpen: boolean }) {
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [task, setTask] = useState<Task | null>(null);
   const endRef = useRef<HTMLDivElement>(null);
+  const pageRef = useRef<HTMLElement>(null);
+  const previousAgent = useRef("");
   const crewMenu = useRef<HTMLDetailsElement>(null);
   const composeMenu = useRef<HTMLDetailsElement>(null);
   const agentId = AGENTS.some((a) => a.id === settings.selectedAgentId) ? settings.selectedAgentId! : "aki";
   const agent = AGENTS.find((a) => a.id === agentId)!;
+  useLayoutEffect(() => { const order = ["aki", "hana", "nagi", "reina"]; const direction = order.indexOf(agentId) >= order.indexOf(previousAgent.current) ? 1 : -1; previousAgent.current = agentId; return turnPage(pageRef.current, direction); }, [agentId, projectId]);
   const draftId = `nightshift.draft.${projectId}.${agentId}`;
   const text = drafts[draftId] ?? localStorage.getItem(draftId) ?? "";
   const setText = (value: string) => { setDrafts((current) => ({ ...current, [draftId]: value })); localStorage.setItem(draftId, value); };
@@ -42,17 +47,17 @@ export function Desk({ rightOpen }: { rightOpen: boolean }) {
     void actions.startTeam(brief).catch((error) => toast.error(String(error.message)));
   };
   return <div className={`desk-layout ${rightOpen && settings.panelDocked ? "inspector-docked" : ""}`}>
-    <section className="conversation-pane">
+    <section ref={pageRef} className="conversation-pane" data-agent={agentId}>
       <div className="conversation-heading">
         <details ref={crewMenu} className="popover-menu"><summary className="agent-selector" aria-label="Choose agent"><span className="agent-initial">{agent.initial}</span><span><span className="block font-display text-lg font-bold leading-tight">{agent.name}</span><span className="block text-xs text-muted-foreground">{agent.role}</span></span><ChevronDown className="ml-3 h-4 w-4 text-muted-foreground" /></summary>
           <div className="menu-surface left-0 max-h-[65vh] w-[270px] overflow-y-auto"><p className="menu-title">Who are we talking to?</p>{AGENTS.map((a) => <button key={a.id} className={a.id === agentId ? "bg-selected" : ""} aria-pressed={a.id === agentId} onClick={() => { actions.updateSettings({ selectedAgentId: a.id }); setMode("discuss"); if (crewMenu.current) crewMenu.current.open = false; }}><span className="agent-initial h-8 w-8 text-xs">{a.initial}</span><span className="text-left"><span className="block font-bold">{a.name}</span><span className="block text-xs font-normal text-muted-foreground">{a.role}</span></span></button>)}</div>
         </details>
-        {agentId==='reina'&&<ArtbookDialog/>}<ConsultChat agentId={agentId} onAsk={setText}/>{['aki','hana','nagi','reina'].includes(agentId)&&<ResearchDialog agentId={agentId} draft={text}/>}<span className="conversation-status"><span className={busy ? "activity-dot" : "status-dot"} />{busy ? "Studio is working" : "Here with you"}</span>
+        <details className="popover-menu conversation-tools"><summary className="consult-trigger">Tools <ChevronDown size={13}/></summary><div className="menu-surface right-0 w-[230px]">{agentId==='reina'&&<ArtbookDialog/>}<ConsultChat agentId={agentId} onAsk={setText}/>{['aki','hana','nagi','reina'].includes(agentId)&&<ResearchDialog agentId={agentId} draft={text}/>}</div></details><span className="conversation-status"><span className={busy ? "activity-dot" : "status-dot"} />{busy ? "Studio is working" : "Here with you"}</span>
       </div>
       {agentId==='nagi'&&<div className="nagi-mode-bar"><div role="group" aria-label="Nagi conversation mode">{(['chill','deep-dive'] as const).map(value=><button key={value} aria-pressed={(settings.nagiMode??'chill')===value} onClick={()=>actions.updateSettings({nagiMode:value})}>{value==='chill'?'Chill Chat':'Deep Dive'}</button>)}</div><span>{settings.nagiMode==='deep-dive'?(settings.provider??'codex')==='codex'?'Research enabled · sources when used':'Analysis mode · browsing unavailable with this connection':'Ideas first. Structure when you need it.'}</span></div>}
       <div className="message-scroll" aria-live="polite">
         <div className="conversation-column">
-          {messages.length === 0 && <div className="desk-welcome"><p className="eyebrow">{project?.name}</p><h2>{agentId === "aki" ? "What are we making tonight?" : `A little time with ${agent.name}.`}</h2><p>{agentId === "aki" ? "Bring an idea, a stubborn bug, or one small thing to make better. We'll find a place to start." : agentId === "hana" ? "Drop a thought here, or keep it in the notebook. Hana helps turn scattered suggestions into a clear next step." : `${agent.description} Talk it through here, or ask Aki to bring the crew together.`}</p><button className="welcome-prompt" onClick={() => setText(agentId === "aki" ? "Help me choose one small, playable slice for this game." : `What should we focus on first for ${project?.name}?`)}>Find a good first step<ArrowUpRight className="h-4 w-4" /></button></div>}
+          {messages.length === 0 && <div className="desk-welcome"><p className="eyebrow">{project?.name}</p><h2>{agentId === "aki" ? <>A little spark.<br/><em>A place to start.</em></> : agentId === "hana" ? <>A thought worth<br/><em>keeping.</em></> : agentId === "nagi" ? <>Let’s break it.<br/><em>On purpose.</em></> : agentId === "reina" ? <>Make it mean<br/><em>something.</em></> : <>A little time<br/>with {agent.name}.</>}</h2><p>{agentId === "aki" ? "Bring an idea, a stubborn bug, or one small thing to make better. We'll find a place to start." : agentId === "hana" ? "Drop a thought here, or keep it in the notebook. Hana helps turn scattered suggestions into a clear next step." : `${agent.description} Talk it through here, or ask Aki to bring the crew together.`}</p><button className="welcome-prompt" onClick={() => setText(agentId === "aki" ? "Help me choose one small, playable slice for this game." : `What should we focus on first for ${project?.name}?`)}>Find a good first step<ArrowUpRight className="h-4 w-4" /></button></div>}
           {messages.map((message) => <div key={message.id} className={`message-row ${message.role === "user" ? "from-user" : ""}`}><div className={`message-bubble ${message.role === "user" ? "user-message" : message.role === "system" ? "system-message" : "agent-message"}`}><span className="message-speaker">{message.role === "user" ? "You" : message.role === "system" ? "Studio" : agent.name}</span><div className="whitespace-pre-wrap">{message.text}</div>{agentId==="nagi"&&message.role==="agent"&&<div className="idea-actions"><button disabled={busy} onClick={()=>void actions.saveNagiIdea(message.id).then(()=>toast.success("Idea saved in your notebook.")).catch(error=>toast.error(error.message))}>Save idea</button><button disabled={busy} onClick={()=>void actions.saveNagiIdea(message.id,true).catch(error=>toast.error(error.message))}>Plan with Hana</button></div>}{agentId==="hana"&&message.role==="agent"&&<HanaDraft message={message}/>}{agentId==='reina'&&message.role==='agent'&&<ReinaDraft message={message}/>}{message.researchNoteId&&snap.notes.find(n=>n.id===message.researchNoteId)&&<ResearchCard note={snap.notes.find(n=>n.id===message.researchNoteId)!}/>}<span className="message-time">{new Date(message.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}{message.mode === "implement" ? " · Project task" : ""}</span></div></div>)}
           {isThisAgentWorking && <div className="message-row"><div className="message-bubble agent-message live-message"><p className="mb-2 flex items-center gap-2 text-xs font-bold text-primary"><span className="activity-dot" />{runtimeActivity || `${agent.name} is thinking…`}</p><div className="whitespace-pre-wrap">{runtimeText}</div><button className="btn btn-ghost mt-3 text-xs" onClick={() => void actions.stopWork()}><Square className="h-3 w-3" />Stop</button></div></div>}
           <div ref={endRef} />
@@ -67,6 +72,7 @@ export function Desk({ rightOpen }: { rightOpen: boolean }) {
         {mode === "implement" && agentId === "aki" && <p className="mt-2 text-center text-xs text-peach">Aki can change the selected project. You'll confirm before the task starts.</p>}
       </form>
     </section>
+    <AgentReaction agentId={agentId} />
     {rightOpen && <FloatingPanel title="Project context" onClose={() => actions.updateSettings({ rightPanelOpen: false })}>
       <div className="space-y-5"><div><label className="eyebrow" htmlFor="project-goal">Current goal</label><textarea id="project-goal" className="field mt-2 text-sm" rows={2} defaultValue={project?.currentGoal} key={`g${projectId}`} onBlur={(e) => projectId && actions.updateProject(projectId, { currentGoal: e.target.value })} /><label className="eyebrow mt-4 block" htmlFor="project-blockers">Blockers</label><textarea id="project-blockers" className="field mt-2 text-sm" rows={2} defaultValue={project?.blockers} key={`b${projectId}`} onBlur={(e) => projectId && actions.updateProject(projectId, { blockers: e.target.value })} /></div>
         <div><p className="eyebrow mb-2">Tasks & results</p>{tasks.length === 0 ? <p className="text-sm text-muted-foreground">A quiet desk. Briefs from the notebook will appear here.</p> : <ul className="space-y-2">{tasks.map((t) => <li key={t.id}><button className="task-card" onClick={() => setTask(t)}><span className="flex items-center gap-1.5 text-[11px] text-muted-foreground">{t.status === "queued" ? <Clock className="h-3 w-3 text-peach" /> : t.status === "done" ? <CheckCircle2 className="h-3 w-3 text-sage" /> : <Square className="h-3 w-3" />}{t.status}</span><span className="text-sm font-bold">{t.title}</span></button></li>)}</ul>}</div>

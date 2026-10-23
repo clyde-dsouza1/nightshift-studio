@@ -10,17 +10,18 @@ The installed app updates from the private GitHub release feed: it checks on sta
 
 1. Create a project in the project menu. Choose its real folder with Browse or Settings → Tools. Typed/imported paths do not grant access.
 2. Talk to Aki. Discuss inspects without project writes; Implement confirms the task and works in the selected folder through Codex.
-3. Aki, Nagi and Hana have separate sidebar chats. Switch specialists in the conversation header, or start with `@hana`, `@rika`, `@mei`, etc. Check another chat opens same-project history read-only.
+3. Aki, Hana, Nagi and Reina have separate chats in the top bookmarks. Switch other specialists in the conversation header, or start with `@hana`, `@rika`, `@mei`, etc. Tools → Check another chat opens same-project history read-only.
 4. Talk ideas through with Hana. She can offer a notebook draft; accept it or directly ask her to write. Drafts remain private and editable. Sharing and approving direction are separate actions. Shared notes can also receive Hana's review; an offline checklist remains available.
 5. Give the Team room a task, use `/team your brief`, or select Bring this to the team from the composer.
 6. Switch dark themes from the header palette. Artwork, motion, models and credentials live in Settings.
-7. Use Research in Aki, Nagi or Hana's header, or `/research your question`. Codex can discover sources; API connections need supplied URLs. Source-backed interpretations, suggestions and limitations save to a shared project note. Details stay collapsed until opened; private/archived notes stop entering future research context.
+7. Use Tools → Research in the conversation header, or `/research your question`. Codex can discover sources; API connections need supplied URLs. Source-backed interpretations, suggestions and limitations save to a shared project note. Details stay collapsed until opened; private/archived notes stop entering future research context.
 
 ## Implemented
 
 - Native Windows app with bundled fonts/assets and persistent local data.
 - Multiple projects, conversations, notes/versions, checklists, briefs, tasks and approved decisions.
-- Five dark themes: Night Lavender, Moonlit Ink, Forest Afterhours, Rosewood, Graphite & Amber.
+- Six dark themes: Midnight Sketchbook, Night Lavender, Moonlit Ink, Forest Afterhours, Rosewood, Graphite & Amber.
+- Gesture Notes interface: four studio chapters, agent bookmarks, quieter message layout, inline Hana notebook confirmation, distinct unfilled portraits, brief ink sticker reactions, directional page turns and scroll reveals. See [0.11 UI results](docs/UI-0.11-RESULTS.md). This visual release does not advance the main development phases.
 - Rounded, fluid surfaces; unfilled theme-tinted line portraits; draggable/keyboard-movable context inspector with docking, saved position and reduced motion.
 - Live text conversations for Aki, Hana, Nagi, Rika, Hotaru, Mio, Sora, Rin, Mei and Koharu, with distinct roles and voices.
 - Aki's Codex runtime: streaming, activity, stop, project inspection/implementation and supported native approvals.
