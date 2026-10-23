@@ -24,7 +24,7 @@ The installed app updates from the private GitHub release feed: it checks on sta
 - Six dark themes: Midnight Sketchbook, Night Lavender, Moonlit Ink, Forest Afterhours, Rosewood, Graphite & Amber.
 - Gesture Notes interface: four studio chapters, agent bookmarks, quieter message layout, inline Hana notebook confirmation, distinct unfilled portraits, brief ink sticker reactions, directional page turns and scroll reveals. See [0.11 UI results](docs/UI-0.11-RESULTS.md). This visual release does not advance the main development phases.
 - Cut-paper Field Notes in 0.12 strengthens the persistent agent masthead, paper-band composition, portrait margin and interruptible motion. [Reina's reference-led direction](docs/REINA-UI-0.12-DIRECTION.md) records the rationale and visual critique.
-- Feature Atlas and Hana sandbox foundations: private/versioned feature notes, flow/walkthrough, bounded source observations with revalidation, and an explicitly simulated parameter bench. The reported Codex integration failure remains unresolved; automated checks do not establish live connectivity.
+- Feature Atlas and Hana sandbox foundations: private/versioned feature notes, flow/walkthrough, bounded source observations with revalidation, and an explicitly simulated parameter bench. The recorded Codex runtime-discovery failure is fixed in 0.12.1; packaged live Hana and Aki checks pass with stale desktop PATH. See [backend validation and scope](docs/BACKEND-0.12.1-RESULTS.md).
 - Rounded, fluid surfaces; unfilled theme-tinted line portraits; draggable/keyboard-movable context inspector with docking, saved position and reduced motion.
 - Live text conversations for Aki, Hana, Nagi, Rika, Hotaru, Mio, Sora, Rin, Mei and Koharu, with distinct roles and voices.
 - Aki's Codex runtime: streaming, activity, stop, project inspection/implementation and supported native approvals.
@@ -37,7 +37,7 @@ The installed app updates from the private GitHub release feed: it checks on sta
 
 ## Connections
 
-Codex uses the installed local app-server and its existing supported sign-in. Models come from its catalog; a completed turn verifies access for that request. Plan limits apply. Native coding tools currently use this adapter.
+Codex uses the installed local app-server and its existing supported sign-in. Runtime discovery checks native PATH, known desktop installation directories and native npm packages on each fresh worker startup, so an old desktop PATH no longer requires restarting Nightshift. Models come from its catalog; a completed turn verifies access for that request. Plan limits apply. Native coding tools currently use this adapter.
 
 OpenAI and Anthropic API adapters accept keys in Settings → Models. Test the connection and choose a listed model. They support text conversations, Hana reviews and team discussions; they are not yet local coding harnesses. API billing/access is separate. No silent cross-provider fallback occurs.
 

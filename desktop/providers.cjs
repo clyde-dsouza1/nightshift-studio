@@ -3,9 +3,9 @@ const PROVIDERS=['openai','anthropic'];
 class Vault {
  constructor(dir,secure){this.file=path.join(dir,'credentials.vault');this.secure=secure;}
  available(){return this.secure.isEncryptionAvailable()&&this.secure.getSelectedStorageBackend?.()!=='basic_text';}
- load(){if(!fs.existsSync(this.file))return {};try{return JSON.parse(fs.readFileSync(this.file,'utf8'));}catch{throw Error('Credential vault could not be read. Remove and re-enter the affected key.');}}
+ load(){if(!fs.existsSync(this.file))return {};try{const data=JSON.parse(fs.readFileSync(this.file,'utf8'));if(!data||typeof data!=='object'||Array.isArray(data)||Object.entries(data).some(([p,v])=>!PROVIDERS.includes(p)||typeof v!=='string'))throw Error();return data;}catch{throw Error('Credential vault could not be read. Restore its backup before changing keys.');}}
  has(provider){return Boolean(this.load()[provider]);}
- save(provider,key){if(!PROVIDERS.includes(provider)||typeof key!=='string'||key.length<8||key.length>4096||/[\r\n]/.test(key))throw Error('Enter a valid provider API key.');if(!this.available())throw Error('Windows credential encryption is unavailable. The key was not saved.');const data=this.load();data[provider]=this.secure.encryptString(key.trim()).toString('base64');this.write(data);}
+ save(provider,key){if(typeof key==='string')key=key.trim();if(!PROVIDERS.includes(provider)||typeof key!=='string'||key.length<8||key.length>4096||/[\r\n]/.test(key))throw Error('Enter a valid provider API key.');if(!this.available())throw Error('Windows credential encryption is unavailable. The key was not saved.');const data=this.load();data[provider]=this.secure.encryptString(key.trim()).toString('base64');this.write(data);}
  get(provider){if(!PROVIDERS.includes(provider)||!this.available())throw Error('Encrypted API key unavailable.');const value=this.load()[provider];if(!value)throw Error(`Add a ${provider==='openai'?'OpenAI':'Claude'} API key in Settings → Models.`);return this.secure.decryptString(Buffer.from(value,'base64'));}
  clear(provider){if(!PROVIDERS.includes(provider))throw Error('Unknown provider');const data=this.load();delete data[provider];this.write(data);}
  write(data){fs.writeFileSync(this.file+'.tmp',JSON.stringify(data),{mode:0o600});fs.renameSync(this.file+'.tmp',this.file);}
