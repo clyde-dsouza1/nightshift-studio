@@ -26,7 +26,7 @@ export function Notebook({ rightOpen, initialNoteId }: { rightOpen: boolean; ini
   return (
     <div className="notebook-workspace flex h-full min-h-0 flex-col md:flex-row">
       <section className="flex max-h-[40vh] shrink-0 flex-col border-b md:max-h-none md:w-72 md:border-b-0 md:border-r" aria-label="Notes list">
-        <div className="space-y-2 p-3">
+        <div className="space-y-2 p-3"><button className="text-action atlas-entry" onClick={()=>window.dispatchEvent(new CustomEvent("nightshift:atlas"))}>Feature Atlas ↗</button>
           <div className="flex gap-2">
             <button className="btn btn-primary flex-1 justify-center" onClick={() => { const n = actions.createNote("project"); setSelId(n.id); setShowArchived(false); }}><Plus className="h-4 w-4" /> New note</button>
           </div>

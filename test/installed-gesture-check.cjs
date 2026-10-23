@@ -2,6 +2,7 @@ const {_electron:electron}=require('playwright'),fs=require('node:fs'),path=requ
 (async()=>{
  const root=path.resolve(__dirname,'..'),folder=path.join(process.env.LOCALAPPDATA,'Programs','Nightshift Studio'),archive=path.join(folder,'resources','app.asar');
  assert.equal(JSON.parse(asar.extractFile(archive,'package.json').toString()).version,require('../package.json').version);
+ assert.ok(asar.extractFile(archive,path.join('desktop','features.cjs')).equals(fs.readFileSync(path.join(root,'desktop','features.cjs'))),'Installed Feature Atlas host must match the tested source');
  for(const agent of ['aki','hana','nagi','reina'])for(const type of ['portrait','stickers']){const file=path.join('dist','art','gesture',`${agent}-${type}.png`);assert.ok(asar.extractFile(archive,file).equals(fs.readFileSync(path.join(root,'public/art/gesture',`${agent}-${type}.png`))));}
  const env={...process.env};delete env.ELECTRON_RUN_AS_NODE;delete env.NIGHTSHIFT_DATA_DIR;
  const app=await electron.launch({executablePath:path.join(folder,'Nightshift Studio.exe'),args:[],env});try{

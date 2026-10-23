@@ -70,6 +70,8 @@ export interface ResearchRecord {
   completedAt?:number;
 }
 export interface Note {
+  feature?: import('./features').FeatureSpec;
+  featureInspection?: import('./features').FeatureInspection;
   artDirection?: {schemaVersion:1;sourceMessageId:string;draft:ArtDraft};
   research?: ResearchRecord;
   origin?: {agentId:"nagi";messageId:string;conversation:Message[];mode?:Message["mode"];referenceStatus:"unverified"};
@@ -559,8 +561,8 @@ export function stripPrivate(s: Snapshot): Snapshot {
   const priv = new Set(s.notes.filter((n) => n.audience === "private").map((n) => n.id));
   return {
     ...s,
-    notes: s.notes.filter((n) => !priv.has(n.id)),
-    noteVersions: s.noteVersions.filter((v) => !priv.has(v.noteId)),
+    notes: s.notes.filter((n) => !priv.has(n.id)).map(n=>n.feature?{...n,featureInspection:undefined,feature:{...n.feature,dependencies:n.feature.dependencies.filter(id=>!priv.has(id)),researchNoteIds:n.feature.researchNoteIds.filter(id=>!priv.has(id))}}:n),
+    noteVersions: s.noteVersions.filter((v) => !priv.has(v.noteId)).map(v=>{const record=v as NoteVersion & {feature?:import('./features').FeatureSpec;featureInspection?:unknown};return {...record,featureInspection:undefined,...(record.feature?{feature:{...record.feature,dependencies:record.feature.dependencies.filter(id=>!priv.has(id)),researchNoteIds:record.feature.researchNoteIds.filter(id=>!priv.has(id))}}:{})};}),
     reviews: s.reviews.filter((r) => !priv.has(r.noteId)),
     tasks: s.tasks.map(task => ({...task,context:task.schemaVersion===1?{project:{id:task.projectId}}:undefined,handoff:task.handoff && !priv.has(task.handoff.originalNote.id) ? task.handoff : undefined})),
   };

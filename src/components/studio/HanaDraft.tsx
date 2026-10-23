@@ -7,7 +7,8 @@ export function HanaDraft({ message }: { message: Message }) {
   const { projectId, actions, busy } = useStudio();
   const [saving, setSaving] = useState(false);
   if (!message.notebookDraft || message.notebookDeclined) return null;
-  if (message.notebookNoteId) return <div className="hana-confirmation is-kept"><Check size={13} /><span>Kept in your studio notebook.</span><button onClick={() => window.dispatchEvent(new CustomEvent('nightshift:notebook', { detail: message.notebookNoteId }))}>Open notebook <ArrowUpRight size={12} /></button></div>;
+  const atlas=async()=>{if(!projectId||!message.notebookNoteId)return;try{await window.nightshift.featureCreate(projectId,message.notebookNoteId);window.dispatchEvent(new CustomEvent("nightshift:atlas",{detail:message.notebookNoteId}));}catch(e){toast.error((e as Error).message);}};
+  if (message.notebookNoteId) return <div className="hana-confirmation is-kept"><Check size={13} /><span>Kept in your studio notebook.</span><button onClick={() => window.dispatchEvent(new CustomEvent('nightshift:notebook', { detail: message.notebookNoteId }))}>Open notebook <ArrowUpRight size={12} /></button><button onClick={()=>void atlas()} disabled={busy}>Explain visually ↗</button></div>;
   return <div className="hana-confirmation" aria-label="Notebook confirmation">
     <span className="sr-only">Keep this in your studio notebook?</span>
     <button className="confirm-write" disabled={busy || saving} onClick={async () => {

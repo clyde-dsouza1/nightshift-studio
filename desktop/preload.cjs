@@ -1,5 +1,6 @@
 const {contextBridge,ipcRenderer}=require('electron');
 contextBridge.exposeInMainWorld('nightshift',{
+ featureCreate:(projectId,noteId)=>ipcRenderer.invoke('features:create',projectId,noteId),featureSave:(projectId,noteId,version,patch)=>ipcRenderer.invoke('features:save',projectId,noteId,version,patch),featureInspect:(projectId,noteId)=>ipcRenderer.invoke('features:inspect',projectId,noteId),featureView:(projectId,noteId)=>ipcRenderer.invoke('features:view',projectId,noteId),
  updateStatus:()=>ipcRenderer.invoke('updates:status'),checkUpdates:()=>ipcRenderer.invoke('updates:check'),updatePreferences:enabled=>ipcRenderer.invoke('updates:preferences',enabled),installUpdate:()=>ipcRenderer.invoke('updates:install'),onUpdate:callback=>{const listener=(_event,state)=>callback(state);ipcRenderer.on('updates:event',listener);return ()=>ipcRenderer.removeListener('updates:event',listener);},
  research:(projectId,agentId,question,urls)=>ipcRenderer.invoke('research:run',projectId,agentId,question,urls),
  saveArtbook:(projectId,messageId,share)=>ipcRenderer.invoke('artbook:save',projectId,messageId,share),

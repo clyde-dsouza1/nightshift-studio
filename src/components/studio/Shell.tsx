@@ -5,6 +5,7 @@ import { useStudio } from "@/lib/studio/store";
 import { AGENTS } from "@/lib/studio/model";
 import { THEMES, themeById } from "@/lib/studio/themes";
 import { Desk } from "./Desk";
+import { FeatureAtlas } from "./FeatureAtlas";
 import { turnPage, revealSections } from "@/lib/studio/motion";
 import { TeamView } from "./TeamView";
 import { AgentArtwork } from "./AgentArtwork";
@@ -14,7 +15,7 @@ import { MemoryView } from "./MemoryView";
 import { SettingsView } from "./SettingsView";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 
-export type View = "desk" | "notebook" | "team" | "inbox" | "bible" | "assets" | "memory" | "settings";
+export type View = "atlas" | "desk" | "notebook" | "team" | "inbox" | "bible" | "assets" | "memory" | "settings";
 const NAV: { id: View; label: string; icon: typeof Coffee }[] = [
   { id: "desk", label: "Aki's desk", icon: Coffee },
   { id: "notebook", label: "Studio notebook", icon: BookOpen },
@@ -98,6 +99,8 @@ export function Shell() {
   }, []);
   const [agent, setAgent] = useState<string | null>(null);
   const [notebookTarget,setNotebookTarget]=useState<string>();
+  const [atlasTarget,setAtlasTarget]=useState<string>();
+  useEffect(()=>{const open=(event:Event)=>{setAtlasTarget((event as CustomEvent<string>).detail);setView("atlas");};window.addEventListener("nightshift:atlas",open);return()=>window.removeEventListener("nightshift:atlas",open);},[]);
   const [navOpen, setNavOpen] = useState(false);
   const [rosterOpen, setRosterOpen] = useState(false);
   const themeMenu = useRef<HTMLDetailsElement>(null);
@@ -111,13 +114,13 @@ export function Shell() {
   if (!ready) return <div className="grid min-h-screen place-items-center text-muted-foreground"><div className="text-center"><Moon className="mx-auto mb-3 h-7 w-7 text-primary" /><p>Opening the studio…</p></div></div>;
   const rightOpen = settings.rightPanelOpen;
   const artId = view === "notebook" ? "hana" : view === "team" ? "aki" : settings.selectedAgentId ?? "aki";
-  const title = [...NAV, ...MORE, { id: "settings", label: "Settings & status" }].find((item) => item.id === view)?.label;
+  const title = [...NAV, ...MORE, {id:"atlas",label:"Feature Atlas"}, { id: "settings", label: "Settings & status" }].find((item) => item.id === view)?.label;
   const sidebar = <nav aria-label="Studio" className="studio-navigation">
     <div className="flex items-center gap-2.5 px-2"><span className="studio-mark"><Moon className="h-5 w-5" /></span><div><p className="font-display text-base font-bold leading-tight">Nightshift</p><p className="text-xs text-muted-foreground">A little room for big ideas</p></div><button className="icon-button mobile-only ml-auto" onClick={() => setNavOpen(false)} aria-label="Close menu"><X className="h-4 w-4" /></button></div>
     <p className="sidebar-label studio-chapters">Your studio</p>
-    <ul className="chapter-navigation">{NAV.map((item, index) => <li key={item.id}><button className={`nav-item ${view === item.id ? "is-selected" : ""}`} aria-label={item.label} aria-current={view === item.id ? "page" : undefined} onClick={() => go(item.id)}><NavInk /><span className="chapter-number">{String(index + 1).padStart(2, '0')}</span><span>{item.id === 'desk' ? 'Desk' : item.label}</span>{item.id === 'team' && busy && <span className="activity-dot ml-auto" />}</button></li>)}</ul>
+    <ul className="chapter-navigation">{NAV.map((item, index) => <li key={item.id}><button className={`nav-item ${view === item.id || (view==='atlas'&&item.id==='notebook') ? "is-selected" : ""}`} aria-label={item.label} aria-current={view === item.id ? "page" : undefined} onClick={() => go(item.id)}><NavInk /><span className="chapter-number">{String(index + 1).padStart(2, '0')}</span><span>{item.id === 'desk' ? 'Desk' : item.id === 'notebook' ? 'Notebook' : item.label}</span>{item.id === 'team' && busy && <span className="activity-dot ml-auto" />}</button></li>)}</ul>
     <details className="sidebar-more" open={MORE.some((item) => item.id === view) || undefined}><summary className="nav-item"><MoreHorizontal className="h-[18px] w-[18px]" />More<ChevronDown className="ml-auto h-3.5 w-3.5" /></summary><div className="mt-1 space-y-1">{MORE.map((item) => <button key={item.id} className={`nav-item ${view === item.id ? "is-selected" : ""}`} aria-current={view === item.id ? "page" : undefined} onClick={() => go(item.id)}><NavInk /><item.icon className="h-4 w-4" />{item.label}{item.id === "inbox" && inboxCount > 0 && <span className="count-badge ml-auto">{inboxCount}</span>}</button>)}<button className="nav-item" onClick={() => setRosterOpen(true)}><Users className="h-4 w-4" />Meet the studio</button></div></details>
-    <div className="mt-auto space-y-3 pt-6"><button className={`nav-item ${view === "settings" ? "is-selected" : ""}`} onClick={() => go("settings")} aria-current={view === "settings" ? "page" : undefined}><NavInk /><Cog className="h-[18px] w-[18px]" />Settings & status</button><div className="px-3"><SaveBadge /></div></div>
+    <div className="mt-auto space-y-3 pt-6"><button aria-label="Settings & status" className={`nav-item ${view === "settings" ? "is-selected" : ""}`} onClick={() => go("settings")} aria-current={view === "settings" ? "page" : undefined}><NavInk /><Cog className="h-[18px] w-[18px]" />Settings</button><div className="px-3"><SaveBadge /></div></div>
   </nav>;
   return <div className={`studio-shell ${rightOpen && view === "desk" ? "has-inspector" : ""}`}>
     <aside className="studio-sidebar hidden md:block">{sidebar}</aside>
@@ -131,7 +134,7 @@ export function Shell() {
       {loadError && <p role="alert" className="bg-destructive/20 px-6 py-2 text-sm">Could not open local storage ({loadError}). Export a backup before closing.</p>}
       <main className={`studio-content view-${view}`}><div className="notebook-binding" aria-hidden="true">{Array.from({length:8},(_,i)=><i key={i}/>)}</div>
         {!settings.hideArtwork && ["desk", "team", "notebook"].includes(view) && <AgentArtwork key={artId} agentId={artId} />}
-        <div ref={viewRef} className="studio-page relative z-[1] h-full min-h-0">{!projectId && !["settings", "memory"].includes(view) ? <div className="grid h-full place-items-center p-8 text-center"><div><p className="font-display text-2xl">A fresh page.</p><p className="mt-2 text-sm text-muted-foreground">Create a game project from the project menu to settle in.</p></div></div> : view === "desk" ? <Desk rightOpen={rightOpen} /> : view === "team" ? <TeamView /> : view === "notebook" ? <Notebook rightOpen={rightOpen} initialNoteId={notebookTarget} /> : view === "inbox" ? <InboxView go={setView} /> : view === "bible" ? <BibleView /> : view === "assets" ? <AssetsView /> : view === "memory" ? <MemoryView /> : <SettingsView />}</div>
+        <div ref={viewRef} className="studio-page relative z-[1] h-full min-h-0">{!projectId && !["settings", "memory"].includes(view) ? <div className="grid h-full place-items-center p-8 text-center"><div><p className="font-display text-2xl">A fresh page.</p><p className="mt-2 text-sm text-muted-foreground">Create a game project from the project menu to settle in.</p></div></div> : view === "desk" ? <Desk rightOpen={rightOpen} /> : view === "team" ? <TeamView /> : view === "atlas" ? <FeatureAtlas initialNoteId={atlasTarget} /> : view === "notebook" ? <Notebook rightOpen={rightOpen} initialNoteId={notebookTarget} /> : view === "inbox" ? <InboxView go={setView} /> : view === "bible" ? <BibleView /> : view === "assets" ? <AssetsView /> : view === "memory" ? <MemoryView /> : <SettingsView />}</div>
       </main>
     </div>
     <Dialog open={rosterOpen} onOpenChange={setRosterOpen}><DialogContent><DialogHeader><DialogTitle>Your studio crew</DialogTitle><DialogDescription>Different specialties. One shared project direction.</DialogDescription></DialogHeader><div className="grid max-h-[60vh] grid-cols-2 gap-2 overflow-y-auto">{AGENTS.map((a) => <button key={a.id} className="roster-card" onClick={() => { setRosterOpen(false); setAgent(a.id); }}><span className="agent-initial">{a.initial}</span><span><span className="block font-bold">{a.name}</span><span className="text-xs text-muted-foreground">{a.role}</span></span></button>)}</div></DialogContent></Dialog>

@@ -2,6 +2,10 @@ type StudioModel = {id:string;name:string;isDefault?:boolean};
 type StudioConnection = {available?:boolean;connected:boolean;description:string};
 type StudioIntegrations = {blender:{available:boolean;path?:string;version?:string};project:{engine:string;version?:string;descriptor?:string;assetsPath?:string;liveEditor:boolean;details:string}};
 interface Window {nightshift:{
+ featureCreate(projectId:string,noteId:string):Promise<import('./lib/studio/model').Note>;
+ featureSave(projectId:string,noteId:string,version:number,patch:{title:string;body:string;feature:import('./lib/studio/features').FeatureSpec}):Promise<import('./lib/studio/model').Note>;
+ featureInspect(projectId:string,noteId:string):Promise<import('./lib/studio/model').Note>;
+ featureView(projectId:string,noteId:string):Promise<import('./lib/studio/features').FeatureView>;
  updateStatus():Promise<import('./components/studio/UpdateSettings').UpdateState>;
  checkUpdates():Promise<import('./components/studio/UpdateSettings').UpdateState>;
  updatePreferences(enabled:boolean):Promise<import('./components/studio/UpdateSettings').UpdateState>;

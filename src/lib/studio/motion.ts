@@ -6,10 +6,12 @@ export function motionAllowed() {
 export function turnPage(element: HTMLElement | null, direction = 1) {
   if (!element || !motionAllowed()) return;
   const animation = element.animate([
-    { opacity: .2, transform: `translateX(${58 * direction}px) rotate(${.35 * direction}deg) scale(.985)` },
+    { opacity: .2, transform: `translateX(${36 * direction}px) rotate(${.35 * direction}deg) scale(.985)` },
     { opacity: 1, transform: 'translateX(0) rotate(0) scale(1)' },
-  ], { duration: 510, easing: 'cubic-bezier(.16,1,.3,1)' });
-  return () => animation.cancel();
+  ], { duration: 280, easing: 'cubic-bezier(.16,1,.3,1)' });
+  const masthead = element.querySelector('.masthead-line, .section-masthead');
+  const headingAnimation = masthead?.animate([{ opacity: .4 }, { opacity: 1 }], { duration: 235, delay: 45, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'backwards' });
+  return () => { animation.cancel(); headingAnimation?.cancel(); };
 }
 
 export function revealSections(root: HTMLElement | null) {

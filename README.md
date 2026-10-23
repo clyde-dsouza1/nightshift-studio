@@ -15,6 +15,7 @@ The installed app updates from the private GitHub release feed: it checks on sta
 5. Give the Team room a task, use `/team your brief`, or select Bring this to the team from the composer.
 6. Switch dark themes from the header palette. Artwork, motion, models and credentials live in Settings.
 7. Use Tools → Research in the conversation header, or `/research your question`. Codex can discover sources; API connections need supplied URLs. Source-backed interpretations, suggestions and limitations save to a shared project note. Details stay collapsed until opened; private/archived notes stop entering future research context.
+8. Open Notebook → Feature Atlas, or Explain visually on a kept Hana note. Explore a concept flow/walkthrough, inspect explicitly linked source files, or try a clearly labelled parameter simulation. See [Phase 7 results and limits](docs/PHASE-7-RESULTS.md).
 
 ## Implemented
 
@@ -22,6 +23,8 @@ The installed app updates from the private GitHub release feed: it checks on sta
 - Multiple projects, conversations, notes/versions, checklists, briefs, tasks and approved decisions.
 - Six dark themes: Midnight Sketchbook, Night Lavender, Moonlit Ink, Forest Afterhours, Rosewood, Graphite & Amber.
 - Gesture Notes interface: four studio chapters, agent bookmarks, quieter message layout, inline Hana notebook confirmation, distinct unfilled portraits, brief ink sticker reactions, directional page turns and scroll reveals. See [0.11 UI results](docs/UI-0.11-RESULTS.md). This visual release does not advance the main development phases.
+- Cut-paper Field Notes in 0.12 strengthens the persistent agent masthead, paper-band composition, portrait margin and interruptible motion. [Reina's reference-led direction](docs/REINA-UI-0.12-DIRECTION.md) records the rationale and visual critique.
+- Feature Atlas and Hana sandbox foundations: private/versioned feature notes, flow/walkthrough, bounded source observations with revalidation, and an explicitly simulated parameter bench. The reported Codex integration failure remains unresolved; automated checks do not establish live connectivity.
 - Rounded, fluid surfaces; unfilled theme-tinted line portraits; draggable/keyboard-movable context inspector with docking, saved position and reduced motion.
 - Live text conversations for Aki, Hana, Nagi, Rika, Hotaru, Mio, Sora, Rin, Mei and Koharu, with distinct roles and voices.
 - Aki's Codex runtime: streaming, activity, stop, project inspection/implementation and supported native approvals.
