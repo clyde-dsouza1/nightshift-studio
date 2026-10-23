@@ -29,3 +29,7 @@ Startup and backup-import recovery now preserve interrupted research-note body t
 The local Phase 7 foundation is implemented. Live Hana explanation quality and the owner's reported Codex integration failure remain unresolved acceptance work; these checks do not claim that connection is fixed. This release does not advance Phase 8 project indexing, create a general visualization-code executor, measure gameplay performance or prove the backend has no bugs. Additional simulator types and richer graph authoring remain expansion work.
 
 The packaged Windows build also passes the Atlas workflow with isolated fixture data. Its Feature Atlas host module matches the tested source byte for byte, including dependency-cycle validation.
+
+## Deployment
+
+Published private GitHub release v0.12.0 with installer, block map and checksum-validated update metadata. Applied the tested local package silently to the installed desktop app; this was not a validation of a network auto-update download. Installed version is 0.12.0. All eight character portrait/sticker files and the Feature Atlas host match the tested source. A read-only pre-upgrade checkpoint captured 46 studio records with no active tasks, team jobs or research. The installed-app check compared all 18 pre-existing project, note, note-version, message, decision, proposal and task records unchanged, with zero renderer errors and no live inference. The Atlas workflow also passes using the installed executable and isolated fixture data.
