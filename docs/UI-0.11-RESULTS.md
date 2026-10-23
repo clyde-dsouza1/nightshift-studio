@@ -32,4 +32,12 @@ Residual limitations: small-size sticker pixel cleanup and finer line simplifica
 - Startup smoke passes: nonblocking intro and reduced-motion behavior.
 - New Gesture UI smoke passes: no proposal card or premature write; inline acceptance; private note saved and editable across reload; all four portrait sources decode; menu opens downward; agent change animates; OS reduced motion suppresses the page animation; focus hides artwork; 1040px layout has no horizontal overflow. No model calls.
 
-Screenshots are development evidence rather than additional controls or app content. Packaged and installed-update verification is recorded separately when completed.
+Screenshots are development evidence rather than additional controls or app content.
+
+## Package and installation verification
+
+The packaged Windows executable passes Gesture UI smoke. Commit 7dcc568 was pushed to the private repository and release v0.11.0 was published with installer, blockmap and checksum metadata. Repository privacy was checked through GitHub's API.
+
+The installed 0.9.0 updater discovered the release and started downloading, but only about 24 MB of 143 MB arrived before the four-minute verification timeout. This attempt did not complete installation. The tested local installer was then run silently and exited with code 0; the user did not need to click through another installer. No claim is made that the end-to-end network updater passed this run.
+
+Installed verification confirms 0.11.0, all eight portrait/sticker assets byte-match the tested source, four agent bookmarks exist, zero renderer errors, and all 16 records in the checkpoint's project/note/version/message/decision/proposal/task tables remain identical. The installed check made no inference calls. The updater remains configured for the private GitHub feed.

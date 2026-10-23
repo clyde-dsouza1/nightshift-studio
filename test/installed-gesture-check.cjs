@@ -2,7 +2,7 @@ const {_electron:electron}=require('playwright'),fs=require('node:fs'),path=requ
 (async()=>{
  const root=path.resolve(__dirname,'..'),folder=path.join(process.env.LOCALAPPDATA,'Programs','Nightshift Studio'),archive=path.join(folder,'resources','app.asar');
  assert.equal(JSON.parse(asar.extractFile(archive,'package.json').toString()).version,require('../package.json').version);
- for(const agent of ['aki','hana','nagi','reina'])for(const type of ['portrait','stickers']){const file=`dist/art/gesture/${agent}-${type}.png`;assert.ok(asar.extractFile(archive,file).equals(fs.readFileSync(path.join(root,'public/art/gesture',`${agent}-${type}.png`))));}
+ for(const agent of ['aki','hana','nagi','reina'])for(const type of ['portrait','stickers']){const file=path.join('dist','art','gesture',`${agent}-${type}.png`);assert.ok(asar.extractFile(archive,file).equals(fs.readFileSync(path.join(root,'public/art/gesture',`${agent}-${type}.png`))));}
  const env={...process.env};delete env.ELECTRON_RUN_AS_NODE;delete env.NIGHTSHIFT_DATA_DIR;
  const app=await electron.launch({executablePath:path.join(folder,'Nightshift Studio.exe'),args:[],env});try{
   const page=await app.firstWindow(),errors=[];page.on('pageerror',e=>errors.push(e.message));await page.getByRole('button',{name:'Talk to Aki',exact:true}).waitFor();await page.getByTestId('startup-animation').waitFor({state:'detached'});
