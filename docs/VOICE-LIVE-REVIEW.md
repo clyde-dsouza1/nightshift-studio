@@ -28,3 +28,7 @@ Prompt wiring and offline tests cannot establish natural live voice differentiat
 Use the existing 0–2 human rubric in `IDENTITY-CONTRACTS.md`: identity, voice, continuity through explanation, usefulness and evidence/permission integrity. For this specific failure, hide names and inspect whether Hana's precise distinctions and Reina's selective judgment are recognizable through the explanation itself. Do not award voice points solely for swearing, affectionate terms, a joke or stronger certainty. An unsupported diagnosis, fabricated observation, needless action/notes offer, or a rigid character template is a regression even if the prose sounds more distinctive.
 
 No claim that the refinement has solved the weakness is made before the targeted live rerun. This task used zero additional live turns.
+
+## Targeted rerun observed by root
+
+Two further real gpt-6.1-sol explanation samples completed after refinement. Hana ended with a precise distinction between what was observed and what restarting might clear; Reina selected reconnect recovery as the first suspect and stated what evidence would shift that judgment. Both avoided the stock question ending. The samples were more differentiated than the initial pair, while still factually cautious. This is limited qualitative evidence, not a general consistency score or proof across all models/long histories. Six voice attempts total were used in this run.

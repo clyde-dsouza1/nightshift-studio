@@ -248,6 +248,7 @@ function useStudioState(adapterFactory: () => StorageAdapter) {
       const agent = AGENTS.find((a) => a.id === agentId);
       log("message.sent", `Message to ${agent?.name} (${mode})`, projectId, "user", m.id);
       setBusy(true);setWorkingAgentId(agentId);setRuntimeText('');setRuntimeActivity(`Connecting ${agent?.name ?? "agent"}…`);
+      if(mode==='implement')window.dispatchEvent(new Event('nightshift:team'));
       try {
         await window.nightshift.put('messages',m);
         const response=await window.nightshift.run(projectId,agentId,mode,text);

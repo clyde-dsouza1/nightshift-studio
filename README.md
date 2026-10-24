@@ -1,19 +1,19 @@
 # Nightshift Studio
 
-A local Windows desktop AI game studio. Talk to Aki, keep suggestions with Hana, and bring specialists into a separate team conversation. The default workspace has four destinations: **Desk, Notebook, Team room, Game library**. Other tools appear when needed.
+A local-first Windows creative and development studio for software, research, games, writing, art, audio and mixed projects. Talk to Aki, keep suggestions with Hana, and bring specialists into a separate team conversation. The default workspace has four destinations: **Desk, Notebook, Studio Room, Project library**. Other tools appear when needed.
 
-The primary collaborators are **Aki, Hana, Nagi and Reina**. Nagi's name is canonical; imported documents calling her Pixel do not rename her. Existing phase numbers follow MASTER-SPEC-v2. The v3 handoff is an additive reference; the [Reina audit](docs/REINA-ADDITION-AUDIT.md) records verified coverage and dependencies, and [Reina results](docs/REINA-RESULTS.md) describes her working capabilities and remaining limits.
+The primary collaborators are **Aki, Hana, Nagi and Reina**. Nagi's name is canonical; imported documents calling her Pixel do not rename her. The current roadmap is [Master handoff 2026-10-24](docs/MASTER-HANDOFF-2026-10-24.md); earlier phase reports remain historical. [NIGHTSHIFT_PROGRESS.md](NIGHTSHIFT_PROGRESS.md) records actual checkpoints and the next action. The v3 handoff is an additive reference; the [Reina audit](docs/REINA-ADDITION-AUDIT.md) records verified coverage and dependencies, and [Reina results](docs/REINA-RESULTS.md) describes her working capabilities and remaining limits.
 
 ## Use the app
 
 The installed app updates from the private GitHub release feed: it checks on startup, downloads available updates and installs on normal quit. Settings → App updates shows status and offers an explicit restart. A first installation can use the latest private GitHub release. Packaged installers are excluded from source control. This development build is unsigned.
 
 1. Create a project in the project menu. Choose its real folder with Browse or Settings → Tools. Typed/imported paths do not grant access.
-2. Talk to Aki. Discuss inspects without project writes; Implement confirms the task and works in the selected folder through Codex.
+2. Talk to Aki. Discuss inspects without project writes; Implement confirms the task and works in the selected folder through Codex. Native approvals/tool events and the actual result automatically appear in a task-linked room.
 3. Aki, Hana, Nagi and Reina have separate chats in the top bookmarks. Switch other specialists in the conversation header, or start with `@hana`, `@rika`, `@mei`, etc. Tools → Check another chat opens same-project history read-only.
 4. Talk ideas through with Hana. She can offer a notebook draft; accept it or directly ask her to write. Drafts remain private and editable. Sharing and approving direction are separate actions. Shared notes can also receive Hana's review; an offline checklist remains available.
-5. Give the Team room a task, use `/team your brief`, or select Bring this to the team from the composer.
-6. Switch dark themes from the header palette. Artwork, motion, models and credentials live in Settings.
+5. Assign a bounded draft task with `/task your brief`, the Studio Room composer, or Bring this to the team. Aki selects a specialist, a second department reviews, a real text deliverable is written to studio storage, and the actual file hash is recorded. View the deliverable from the room. This does not approve changes to project files.
+6. Switch dark themes from the header palette. Artwork, motion, models and credentials live in Settings. The header usage badge reads actual shared Codex allowance/reset times; unavailable values and exact token balances are not invented.
 7. Use Tools → Research in the conversation header, or `/research your question`. Codex can discover sources; API connections need supplied URLs. Source-backed interpretations, suggestions and limitations save to a shared project note. Details stay collapsed until opened; private/archived notes stop entering future research context.
 8. Open Notebook → Feature Atlas, or Explain visually on a kept Hana note. Explore a concept flow/walkthrough, inspect explicitly linked source files, or try a clearly labelled parameter simulation. See [Phase 7 results and limits](docs/PHASE-7-RESULTS.md).
 
@@ -31,7 +31,7 @@ The installed app updates from the private GitHub release feed: it checks on sta
 - Hana's live note reviews: source version, interpretation, conflicts and next steps. Edits visibly make earlier reviews stale. Creative approval remains deliberate.
 - Actual team handoffs: Aki plans, assigns one or two specialists, passes earlier replies to the next specialist, then summarizes. Separate history saves names, recipients, models and visible messages.
 - Team discussions are capped at four inference turns and six minutes, one task at a time. No recursive spawning. They discuss/review; file implementation starts separately with Aki.
-- Optional routing uses the lighter model you select for specialist reviews and short Hana tasks; main model handles planning/synthesis. Disable it to pin work to the main model. Cost depends on provider/model/plan; the app does not invent savings.
+- Routing records actual discovered identifiers, timings and inference outcomes. Main model handles substantive work; optional light routing uses the selected fast model or a discovered light candidate with explicitly heuristic tier information. Studio tasks share a five-attempt cap, including any text-schema validation escalation. Tool operations never silently repeat. Unknown capabilities/context/prices stay unknown.
 - The Game library holds selected-project files and HTTPS references, including Blender outputs. App artwork belongs to Settings → Appearance → Studio assets.
 - Bounded project research: at most two model turns and four readable public pages, actual retrieval metadata, source-linked interpretations, protected source records, editable notebook results, simple relevance ranking and 30-day recheck warnings. See [Phase 6 results](docs/PHASE-6-RESULTS.md) for evidence and limits.
 
@@ -62,7 +62,7 @@ Default location: `%APPDATA%\Nightshift Studio`.
 - `activity.jsonl`: user-visible events.
 - `backups/`: owner backups at launch, normal close, before restore and on demand. Includes private records, excludes credentials.
 
-Settings → Storage opens the folder and offers backup/export/restore. Merge preserves existing records; explicit replace makes a safety backup. Version 1 backups remain readable. Normal close flushes note edits. Interrupted rooms recover as Stopped. Backups are not pruned automatically; there is no cloud sync.
+Settings → Storage opens the folder and offers backup/export/restore. Merge preserves existing records; explicit replace makes a safety backup. Version 1 backups remain readable. Normal close flushes note edits. Interrupted rooms recover as Stopped. JSON record backups do not include artifact bytes; restoring strips cached artifact/host-verification claims and imported execution approvals are superseded. Backups are not pruned automatically; there is no cloud sync.
 
 Notes remain suggestions until approved in the Project bible. Private, archived and unrelated-project notes are filtered before context is sent. Retrieval is bounded, not all history in every prompt. Making a note private cannot erase past disclosures in conversations/reviews. Hidden reasoning is not stored as memory.
 
@@ -88,3 +88,7 @@ Tests cover persistence/privacy, stale/cancelled reviews, duplicate proposals, c
 Original interface: [Lovable](https://lovable.dev/projects/657875a6-9c8f-4007-924d-32f1b84b39bc), [Figma](https://www.figma.com/design/1dgzRH0EuUrPhTAVTVJ9Al). This private repository is adapted Electron source; no public deployment is required.
 
 References: [Codex protocol](https://learn.chatgpt.com/docs/app-server), [Codex catalog/access](https://developers.openai.com/siwc/token-sharing-open-source/codex-app-server), [Claude API](https://platform.claude.com/docs/en/api/overview), [Blender command line](https://docs.blender.org/manual/en/latest/advanced/command_line/arguments.html).
+
+## Current implementation run
+
+See [progress](NIGHTSHIFT_PROGRESS.md), [identity contracts](docs/IDENTITY-CONTRACTS.md), [durable Studio Engine](docs/STUDIO-ENGINE-CONTRACTS.md), [routing](docs/MODEL-ROUTING.md) and [three visual studies/production Creative HQ](docs/REINA-DIRECTIONS-2026-10-24.md). Current approved Gesture Notes art is retained; new character model sheets/companion production, general engine editor control, cloud execution and full experiment isolation remain future work. Ordinary tests run offline; live checks require explicit opt-in.

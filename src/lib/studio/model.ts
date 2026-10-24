@@ -261,7 +261,7 @@ export interface Settings {
 
 export interface TeamRoom {
   taskId?: string;
-  kind?: 'studio-work';
+  kind?: 'studio-work'|'implementation';
   artifactIds?: string[];
   turnsUsed?: number;
   id: ID;

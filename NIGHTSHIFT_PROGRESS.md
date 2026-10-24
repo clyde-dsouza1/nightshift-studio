@@ -34,7 +34,7 @@ Baseline verification executed: `npm test` — 68/68 pass. Baseline version/fram
 
 ## Current state and next action
 
-Phase 1 and Phase 2/4 implementations and UI studies are delegated to scoped specialists. Root is integrating general-purpose project metadata and the Studio Room pipeline. No live turns used yet in this run. Next concrete action: finish project types, integrate completed identity/engine modules, then exercise the real task → room → specialist → artifact → verification slice.
+See the latest checkpoints below. The core work pipeline is implemented and live-checked; current release is v0.13.0. All twelve authorized live attempts are consumed. Next action is final packaging/installed validation, then automatic internal idea capture if usage permits.
 
 ## Checkpoint — identity, durable engine and first Studio Room slice
 
@@ -60,3 +60,12 @@ A native live Studio Work task is now running with one real fixture README and a
 - Phase 5 visible increment: model registry/outcomes/caps in Models settings, real shared-plan usage badge with nullable values and reset times; exact remaining tokens/prices not invented.
 - Phases 7/8 production increment: department action spine, open stage, large identity typography, portrait margin and fixed full-width Studio Room. No literal spiral binding. Existing themes, native functions, drafts and four destinations preserved. Build, TypeScript, gesture, general desktop and Studio Work checks pass; actual 1040 long-room fixture inspected.
 - Next concrete action: connect existing native implementation approvals/tool events to automatic task rooms (no extra inference), run regression/packaging and update installed app, then continue only while reserve permits.
+
+## Checkpoint — native execution records and medium-specific workflows
+
+- Phase 11 increment: native implementation tasks now automatically create a task-linked room. The initial owner approval/decline and actual runtime command/file events are recorded without raw commands/output. Denial prevents inference. Native approval/room/UI fixtures pass. A real single-file implementation turn also passed: exactly NIGHTSHIFT_CHECK.txt, exact 26 UTF-8 bytes/no BOM/newline, expected SHA-256, two recorded tool events and unchanged task correctness status (unverified). Only disposable fixture data was modified.
+- Phase 10 next increment: all fourteen project categories have draft-only starter workflows and proposed validation checks. The welcome action prepares a relevant brief without sending or executing it. Project context carries suggested workflow with an explicit non-authority disclaimer; document formats can be referenced in Project library. No account/cloud dependency introduced.
+- Total authorized live attempts completed: 12/12 (four initial voice, five Studio Work, two refined voice, one actual scoped write). The first native-write harness accidentally declined before inference and was corrected; it consumed no model attempt. No further live inference is authorized in this run.
+- Latest offline suite: 103 tests pass, TypeScript and production build/package checks in progress. Earlier native general/gesture/conversation/Reina/Atlas/Studio Work checks passed; final package repeats the changed integration paths.
+
+Next concrete action: complete v0.13.0 package/installed preservation checks and private release. Then resume automatic Nagi-to-Hana internal idea capture (currently manual buttons) with consent/privacy tests; do not claim new character assets, cloud/editor bridges or experiment isolation are implemented. Usage reserve still applies.
