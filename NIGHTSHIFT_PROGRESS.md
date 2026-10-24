@@ -89,3 +89,5 @@ Next concrete action: complete v0.13.0 package/installed preservation checks and
 ## Focused correction — 0.13.1
 
 Owner reported personality drift and insufficient Persona-style identity. Added final per-character response-delivery instructions after task/schema instructions for all providers; no output rewriting or extra inference. This is an unproven prompt refinement, not a demonstrated personality fix. Reina implemented a stronger angular italic menu and layered full-viewport left-to-right arrow transition. 103 tests, TypeScript, build and gesture smoke pass; actual arrow attach/cleanup/reduced-motion check passes. Screenshot inspected. No additional live calls; usage reserve requires stopping after release finalization.
+
+0.13.1 release finalization: installed silently (exit 0), 37 existing core records preserved, approved artwork matches, zero renderer errors; private release published. Latest usage reading was 13% remaining, below requested 15% reserve. Development stopped; do not claim prompt refinement solves voice drift without future live evaluation.
