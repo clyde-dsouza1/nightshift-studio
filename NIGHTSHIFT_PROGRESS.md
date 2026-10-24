@@ -46,3 +46,9 @@ Phase 1 and Phase 2/4 implementations and UI studies are delegated to scoped spe
 - Verification executed: 95 offline tests pass; TypeScript/build pass; native conversation/Reina/StudioWork checks pass. No real project files were changed. Four of twelve authorized live turns used so far.
 
 Next concrete action: run one live task through the new Studio Room using actual public/source-file observations, inspect its saved deliverable, then finish routing visibility and the selected production UI increment.
+
+## Checkpoint — UI studies and motion prototype
+
+Phases 7/8 composition-study increment is verified: three substantially different editable designs (Creative HQ, Cast Studio, Editorial), four departments and four views, keyboard/focus, separate draft state, inline scripted consent, project selection and interruptible/reduced motion. Real Electron checks pass at 1440/1024/760/430px, with zero renderer errors. Six actual captures were inspected by Reina; root inspected Creative HQ. Study content is explicitly offline/scripted and never presented as real agent execution. Selected direction for the next production increment: Creative HQ composition with Editorial reading comfort. Original character assets are retained; Phase 9 new model sheets/assets remains unimplemented.
+
+A native live Studio Work task is now running with one real fixture README and an official SQLite reference. No conclusion recorded until completion/inspection. Four authorized explanation samples used; Studio task is capped at five attempts. Targeted refined Hana/Reina samples will use at most two more.
