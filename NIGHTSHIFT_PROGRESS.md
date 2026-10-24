@@ -34,7 +34,7 @@ Baseline verification executed: `npm test` — 68/68 pass. Baseline version/fram
 
 ## Current state and next action
 
-See the latest checkpoints below. The core work pipeline is implemented and live-checked; current release is v0.13.0. All twelve authorized live attempts are consumed. Next action is final packaging/installed validation, then automatic internal idea capture if usage permits.
+Core pipeline implemented and live-checked; v0.13.0 packaged. All twelve authorized live attempts are consumed. Release/install verification is being completed within the usage reserve. Next development action after this run: automatic internal Nagi-to-Hana idea capture with consent and privacy tests; currently the handoff uses manual buttons.
 
 ## Checkpoint — identity, durable engine and first Studio Room slice
 
@@ -69,3 +69,11 @@ A native live Studio Work task is now running with one real fixture README and a
 - Latest offline suite: 103 tests pass, TypeScript and production build/package checks in progress. Earlier native general/gesture/conversation/Reina/Atlas/Studio Work checks passed; final package repeats the changed integration paths.
 
 Next concrete action: complete v0.13.0 package/installed preservation checks and private release. Then resume automatic Nagi-to-Hana internal idea capture (currently manual buttons) with consent/privacy tests; do not claim new character assets, cloud/editor bridges or experiment isolation are implemented. Usage reserve still applies.
+
+## Checkpoint — final package verification
+
+- Final unit suite: 103/103 pass. TypeScript, production build and Windows installer packaging pass. Packaged archive matches all 26 current desktop CJS/JSON source files.
+- Packaged Studio Work and native execution room checks pass; Nagi private ideas/manual Hana handoff/reload and gesture UI checks pass. Writing project creation persists its type and prepares the relevant starter without sending or executing it. Actual Codex account usage RPC returns shared-window remaining/reset values. No additional inference used.
+- Twelve live attempts completed: one real Studio Work pipeline, scoped exact-byte native write, initial and refined voice samples. Hana/Reina samples became more differentiated after refinement; longitudinal and cross-model consistency remains unproven. See docs/VOICE-LIVE-REVIEW.md.
+- Scope still remaining: automatic internal idea capture, new character model sheets/stickers, broader editor/cloud bridges, experiment isolation and full advanced roadmap. Existing approved artwork is retained. File hash observations verify saved bytes only, not deliverable correctness.
+- Wrapping at 23% short-window / 88% weekly remaining to protect the requested reserve. No background continuation or extra live inference is scheduled.
