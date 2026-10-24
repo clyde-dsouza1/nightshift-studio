@@ -1,5 +1,6 @@
 const {contextBridge,ipcRenderer}=require('electron');
 contextBridge.exposeInMainWorld('nightshift',{
+ studioWork:(projectId,prompt)=>ipcRenderer.invoke('studio:work',projectId,prompt),roomComment:(projectId,roomId,text)=>ipcRenderer.invoke('studio:comment',projectId,roomId,text),readArtifact:(taskId,artifactId)=>ipcRenderer.invoke('artifacts:read',taskId,artifactId),
  featureCreate:(projectId,noteId)=>ipcRenderer.invoke('features:create',projectId,noteId),featureSave:(projectId,noteId,version,patch)=>ipcRenderer.invoke('features:save',projectId,noteId,version,patch),featureInspect:(projectId,noteId)=>ipcRenderer.invoke('features:inspect',projectId,noteId),featureView:(projectId,noteId)=>ipcRenderer.invoke('features:view',projectId,noteId),
  updateStatus:()=>ipcRenderer.invoke('updates:status'),checkUpdates:()=>ipcRenderer.invoke('updates:check'),updatePreferences:enabled=>ipcRenderer.invoke('updates:preferences',enabled),installUpdate:()=>ipcRenderer.invoke('updates:install'),onUpdate:callback=>{const listener=(_event,state)=>callback(state);ipcRenderer.on('updates:event',listener);return ()=>ipcRenderer.removeListener('updates:event',listener);},
  research:(projectId,agentId,question,urls)=>ipcRenderer.invoke('research:run',projectId,agentId,question,urls),

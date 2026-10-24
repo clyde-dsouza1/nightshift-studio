@@ -107,7 +107,7 @@ export function AgentDialog({ agentId, onClose, go }: { agentId: string | null; 
     <Dialog open={!!a} onOpenChange={(o) => !o && onClose()}>
       <DialogContent>
         {a && (<>
-          <DialogHeader><DialogTitle>{a.name} · {a.role}</DialogTitle><DialogDescription>{a.id === 'aki' ? 'Aki coordinates the studio. Codex can inspect and implement in your connected game folder.' : 'Live conversation uses the provider selected in Settings. Specialists discuss and review; Aki coordinates implementation.'}</DialogDescription></DialogHeader>
+          <DialogHeader><DialogTitle>{a.name} · {a.role}</DialogTitle><DialogDescription>{a.id === 'aki' ? 'Aki coordinates the studio. Codex can inspect and implement in your connected project folder.' : 'Live conversation uses the provider selected in Settings. Specialists discuss and review; Aki coordinates implementation.'}</DialogDescription></DialogHeader>
           <p className="text-sm">{a.description}</p>
           {a.runtime !== "unavailable" && <p className="text-xs text-muted-foreground">{count} message(s) in this project.</p>}
           <div className="flex justify-end gap-2">

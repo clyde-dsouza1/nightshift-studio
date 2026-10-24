@@ -3,8 +3,11 @@
 
 export type ID = string;
 export type Provenance = "user" | "local-rules" | "system" | "import" | "sample" | "model" | "tool";
+export { default as PROJECT_TYPES } from '../../../desktop/project-types.json';
 
 export interface Project {
+  projectType?: string;
+  disciplines?: string[];
   id: ID;
   name: string;
   folderPath: string; // metadata only while the local bridge is disconnected
@@ -160,14 +163,19 @@ export interface Decision {
 }
 
 export interface Task {
+  sourceNoteIds?: string[];
+  artifacts?: {id:string;taskId:string;projectId:string;name:string;kind:'text';storage:'studio';provenance:'host-written';contentVerification:'unverified';sha256:string;bytes:number;sourceIds:string[];createdAt:number}[];
+  assignments?: {specialistId:string;headId:string;question:string;depth:1}[];
+  approvals?: {id:string;stage:string;status:string;by:'owner';reason:string;createdAt:number}[];
+  handoffs?: {id:string;from:string;to:string;summary:string;artifactIds:string[];createdAt:number}[];
   schemaVersion?: 1;
   owner?: string;
-  kind?: "implementation" | "team-review" | "note-review" | "research";
+  kind?: "implementation" | "team-review" | "note-review" | "research" | "studio-work";
   request?: string;
   context?: unknown;
   dependencies?: string[];
   verification?: "unverified" | "owner-reviewed";
-  evidence?: {id:string;source:"owner";text:string;createdAt:number}[];
+  evidence?: ({id:string;source:"owner";text:string;createdAt:number}|{id:string;source:'host';claim:'artifact-content';artifactId:string;status:string;sha256:string;bytes:number;checkedAt:number;limitations:string})[];
   result?: {text:string;model?:string};
   error?: string;
   completedAt?: number;
@@ -184,6 +192,8 @@ export interface Task {
 }
 
 export interface StudioEvent {
+  taskId?: string;
+  detail?: unknown;
   id: ID;
   projectId: ID | null;
   type: string;
@@ -250,6 +260,10 @@ export interface Settings {
 }
 
 export interface TeamRoom {
+  taskId?: string;
+  kind?: 'studio-work';
+  artifactIds?: string[];
+  turnsUsed?: number;
   id: ID;
   projectId: ID;
   title: string;
@@ -261,6 +275,9 @@ export interface TeamRoom {
 }
 
 export interface TeamMessage {
+  taskId?: string;
+  specialistId?: string;
+  artifactId?: string;
   id: ID;
   roomId: ID;
   projectId: ID;
@@ -331,10 +348,10 @@ export const uid = (p = "id") =>
   `${p}_${(globalThis.crypto?.randomUUID?.() ?? Math.random().toString(36).slice(2)).replace(/-/g, "").slice(0, 16)}`;
 
 export const AGENTS: AgentProfile[] = [
-  { id: "reina", name: "Reina", role: "Creative director / art director", description: "Calm authority, sharp artistic judgment and dry wit. Shapes visual identity, critiques noise, builds art briefs and coordinates artistic work with Aki.", runtime: "live", initial: "Re" },
-  { id: "nagi", name: "Nagi", role: "Gamer & creative companion", description: "Opinionated, imaginative, and here to find the fun. Talks through mechanics and sends promising ideas to Hana.", runtime: "live", initial: "N" },
-  { id: "aki", name: "Aki", role: "Studio lead", initial: "A", runtime: "live", description: "Cheeky inventor. Scopes work, coordinates specialists and implements authorized changes through Codex." },
-  { id: "hana", name: "Hana", role: "Notes secretary", initial: "H", runtime: "live", description: "Steady organizer. Reviews shared suggestions, spots conflicts and prepares concise briefs without promoting ideas to rules." },
+  { id: "reina", name: "Reina", role: "Creative Director", description: "Calm authority, sharp artistic judgment and dry wit. Shapes visual identity, critiques noise, builds art briefs and coordinates artistic work with Aki.", runtime: "live", initial: "Re" },
+  { id: "nagi", name: "Nagi", role: "Experience Director", description: "Opinionated, imaginative, and here to find the fun. Talks through mechanics and sends promising ideas to Hana.", runtime: "live", initial: "N" },
+  { id: "aki", name: "Aki", role: "Engineering Director", initial: "A", runtime: "live", description: "Cheeky inventor. Scopes work, coordinates specialists and implements authorized changes through Codex." },
+  { id: "hana", name: "Hana", role: "Design Director", initial: "H", runtime: "live", description: "Bookish, quietly mischievous design director. Shapes requirements, research and living design records without promoting suggestions to approved direction." },
   { id: "rika", name: "Rika", role: "Gameplay engineer", initial: "R", runtime: "live", description: "Prickly arcade ace. Owns control feel, mechanics and performance. Her advice is direct; the joystick started it." },
   { id: "hotaru", name: "Hotaru", role: "VFX artist", initial: "Ho", runtime: "live", description: "Bright and exacting. Shapes effects around motion, readability and a sensible particle budget." },
   { id: "mio", name: "Mio", role: "QA & player research", initial: "M", runtime: "live", description: "Quiet mystery nerd. Checks the small clues first, writes reproducible checks and labels untested claims." },
@@ -559,12 +576,16 @@ export function buildBackup(s: Snapshot, includePrivate = true, now = new Date()
 
 export function stripPrivate(s: Snapshot): Snapshot {
   const priv = new Set(s.notes.filter((n) => n.audience === "private").map((n) => n.id));
+  const restricted = new Set(s.tasks.filter(t=>[...(t.sourceNoteIds??[]),...(t.artifacts??[]).flatMap(a=>a.sourceIds)].some(id=>!s.notes.some(n=>n.id===id&&n.audience==='shared'&&!n.archived&&(n.scope==='studio'||n.projectId===t.projectId)))).map(t=>t.id));
   return {
     ...s,
     notes: s.notes.filter((n) => !priv.has(n.id)).map(n=>n.feature?{...n,featureInspection:undefined,feature:{...n.feature,dependencies:n.feature.dependencies.filter(id=>!priv.has(id)),researchNoteIds:n.feature.researchNoteIds.filter(id=>!priv.has(id))}}:n),
     noteVersions: s.noteVersions.filter((v) => !priv.has(v.noteId)).map(v=>{const record=v as NoteVersion & {feature?:import('./features').FeatureSpec;featureInspection?:unknown};return {...record,featureInspection:undefined,...(record.feature?{feature:{...record.feature,dependencies:record.feature.dependencies.filter(id=>!priv.has(id)),researchNoteIds:record.feature.researchNoteIds.filter(id=>!priv.has(id))}}:{})};}),
     reviews: s.reviews.filter((r) => !priv.has(r.noteId)),
-    tasks: s.tasks.map(task => ({...task,context:task.schemaVersion===1?{project:{id:task.projectId}}:undefined,handoff:task.handoff && !priv.has(task.handoff.originalNote.id) ? task.handoff : undefined})),
+    tasks: s.tasks.map(task => ({...task,result:restricted.has(task.id)?undefined:task.result,sourceNoteIds:task.sourceNoteIds?.filter(id=>!priv.has(id)),artifacts:undefined,evidence:restricted.has(task.id)?[]:task.evidence?.filter(e=>e.source==='owner'),handoffs:restricted.has(task.id)?[]:task.handoffs?.map(h=>({...h,artifactIds:[]})),context:task.schemaVersion===1?{project:{id:task.projectId}}:undefined,handoff:task.handoff && !priv.has(task.handoff.originalNote.id) ? task.handoff : undefined})),
+    events: s.events.map(e=>e.taskId?{...e,provenance:'import',detail:undefined}:e),
+    teamRooms:s.teamRooms.filter(r=>!r.taskId||!restricted.has(r.taskId)).map(r=>({...r,artifactIds:undefined})),
+    teamMessages:s.teamMessages.filter(m=>!m.taskId||!restricted.has(m.taskId)).map(m=>({...m,artifactId:undefined})),
   };
 }
 

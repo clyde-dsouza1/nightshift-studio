@@ -48,7 +48,7 @@ export function seedSample(now = Date.now()): Partial<Snapshot> {
     id: "note_sample_studio", title: "Sample: studio tone", body: "Across all our games: gentle, warm, never punishing. Short sessions are welcome.",
     checklist: [], audience: "shared", scope: "studio", projectId: null, lifecycle: "approved-direction", pinned: false, archived: false, links: [], version: 1, everShared: true, sample: true, createdAt: now, updatedAt: now,
   };
-  const project: Project = { id: pid, name: "Sample: Lantern Café", folderPath: "", status: "active", currentGoal: "Prototype one playable rainy night.", blockers: "Sample project — choose a real folder with Browse before using Aki.", sample: true, createdAt: now, updatedAt: now };
+  const project: Project = { id: pid, name: "Sample: Lantern Café", projectType:"game", folderPath: "", status: "active", currentGoal: "Prototype one playable rainy night.", blockers: "Sample project — choose a real folder with Browse before using Aki.", sample: true, createdAt: now, updatedAt: now };
   const decision: Decision = { id: "dec_sample_1", projectId: pid, title: "Sample: no fail states in the café", reason: "Matches the studio tone note — cozy, never punishing.", status: "approved", sourceNoteId: n3.id, sourceVersion: 1, createdAt: now, updatedAt: now };
   return {
     projects: [project],
@@ -189,13 +189,14 @@ function useStudioState(adapterFactory: () => StorageAdapter) {
     async startTeam(text: string) {
       if (!projectId || busy || !text.trim()) return;
       setBusy(true); setWorkingAgentId("team"); setRuntimeText(""); setRuntimeActivity("Aki is preparing the handoff…");
-      try { await window.nightshift.teamRun(projectId, text); }
+      try { await window.nightshift.studioWork(projectId, text); }
       finally {
         const loaded = await window.nightshift.load() as Snapshot;
-        commit({ ...ref.current, teamRooms: loaded.teamRooms, teamMessages: loaded.teamMessages });
+        commit({ ...ref.current, teamRooms: loaded.teamRooms, teamMessages: loaded.teamMessages,tasks:loaded.tasks,events:loaded.events });
         setBusy(false); setWorkingAgentId(null); setRuntimeText(""); setRuntimeActivity("");
       }
     },
+    async commentInRoom(roomId:string,text:string){if(projectId)await window.nightshift.roomComment(projectId,roomId,text);},
     retryFailed: async () => {
       const list = failed;
       setFailed([]);
@@ -207,9 +208,9 @@ function useStudioState(adapterFactory: () => StorageAdapter) {
       updateSettings({ lastProjectId: id });
       log("project.selected", `Switched to “${ref.current.projects.find((p) => p.id === id)?.name}”`, id);
     },
-    createProject(name: string, folderPath = "") {
+    createProject(name: string, folderPath = "", projectType = "general") {
       const now = Date.now();
-      const p: Project = { id: uid("proj"), name: name.trim() || "Untitled project", folderPath, status: "active", currentGoal: "", blockers: "", createdAt: now, updatedAt: now };
+      const p: Project = { id: uid("proj"), name: name.trim() || "Untitled project", folderPath, projectType, status: "active", currentGoal: "", blockers: "", createdAt: now, updatedAt: now };
       upsert("projects", p);
       updateSettings({ lastProjectId: p.id });
       log("project.created", `Created project “${p.name}”`, p.id);
@@ -238,7 +239,7 @@ function useStudioState(adapterFactory: () => StorageAdapter) {
         agentId = mention[1].toLowerCase(); text = text.slice(mention[0].length); updateSettings({ selectedAgentId: agentId });
       }
       if(agentId!=='nagi'&&(mode==='chill'||mode==='deep-dive'))mode='discuss';
-      if (/^\/team\s+/i.test(text)) { await actions.startTeam(text.replace(/^\/team\s+/i, "")); window.dispatchEvent(new CustomEvent("nightshift:team")); return; }
+      if (/^\/(?:team|task)\s+/i.test(text)) { window.dispatchEvent(new CustomEvent("nightshift:team")); await actions.startTeam(text.replace(/^\/(?:team|task)\s+/i, "")); return; }
       if(/^\/research\s+/i.test(text)){await actions.researchQuestion(agentId,text.replace(/^\/research\s+/i,''));return;}
       if (!text.trim()) return;
       const now = Date.now();

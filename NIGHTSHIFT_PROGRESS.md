@@ -35,3 +35,14 @@ Baseline verification executed: `npm test` — 68/68 pass. Baseline version/fram
 ## Current state and next action
 
 Phase 1 and Phase 2/4 implementations and UI studies are delegated to scoped specialists. Root is integrating general-purpose project metadata and the Studio Room pipeline. No live turns used yet in this run. Next concrete action: finish project types, integrate completed identity/engine modules, then exercise the real task → room → specialist → artifact → verification slice.
+
+## Checkpoint — identity, durable engine and first Studio Room slice
+
+- Phase 1 contracts implemented: four department identities, fictional bibles, original multi-turn examples, stable identity/voice/context/task composition. Legacy intensity/manner settings no longer control voice; Nagi personality buttons removed. Four real explanation turns completed; review found Hana/Reina converged in structure. Focused refinements are implemented, targeted live recheck pending. This is not a claim of perfect personality consistency.
+- Phase 2/4 foundation implemented: 17 bounded specialist contracts, persistent approvals/handoffs/events, real scoped text artifacts and SHA-256 observations. JSON imports discard artifact claims and current source privacy gates derived context. Task correctness remains unverified until explicit owner review.
+- Phase 3 increment implemented: `/task` routes a draft-only assignment into a Studio Room, one specialist, independent department review, optional one revision, host-written deliverable, inspection and Aki summary. Maximum five actual model attempts shared through Router; file implementation remains separately authorized. Owners can add updates during work or stop it. Offline UI restart/viewer check passes. Live end-to-end check pending.
+- Phase 5 registry/router implemented and wired to Runtime: exact discovered IDs, unknown capabilities/prices stay unknown, actual timing/outcome records, explicit main/fast choices, bounded text-only validation escalation; no automatic retry of tool work. Visible usage UI next.
+- Phase 10 increment: optional general-purpose project type with fourteen categories, default general for old untyped projects, Project library naming and context. Existing projects/IDs remain readable.
+- Verification executed: 95 offline tests pass; TypeScript/build pass; native conversation/Reina/StudioWork checks pass. No real project files were changed. Four of twelve authorized live turns used so far.
+
+Next concrete action: run one live task through the new Studio Room using actual public/source-file observations, inspect its saved deliverable, then finish routing visibility and the selected production UI increment.

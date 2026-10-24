@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { BookOpen, Inbox, Library, Brain, Settings as Cog, ScrollText, Coffee, PanelRight, Plus, Pencil, Archive, Menu, X, Circle, MoreHorizontal, Users, Palette, ChevronDown, Moon } from "lucide-react";
 import { toast } from "sonner";
 import { useStudio } from "@/lib/studio/store";
-import { AGENTS } from "@/lib/studio/model";
+import { AGENTS, PROJECT_TYPES } from "@/lib/studio/model";
 import { THEMES, themeById } from "@/lib/studio/themes";
 import { Desk } from "./Desk";
 import { FeatureAtlas } from "./FeatureAtlas";
@@ -19,8 +19,8 @@ export type View = "atlas" | "desk" | "notebook" | "team" | "inbox" | "bible" | 
 const NAV: { id: View; label: string; icon: typeof Coffee }[] = [
   { id: "desk", label: "Aki's desk", icon: Coffee },
   { id: "notebook", label: "Studio notebook", icon: BookOpen },
-  { id: "team", label: "Team room", icon: Users },
-  { id: "assets", label: "Game library", icon: Library },
+  { id: "team", label: "Studio Room", icon: Users },
+  { id: "assets", label: "Project library", icon: Library },
 ];
 const MORE: { id: View; label: string; icon: typeof Coffee }[] = [
   { id: "inbox", label: "Needs you", icon: Inbox },
@@ -43,6 +43,7 @@ function ProjectSwitcher() {
   const [dlg, setDlg] = useState<null | "new" | "rename">(null);
   const [name, setName] = useState("");
   const [folder, setFolder] = useState("");
+  const [projectType,setProjectType]=useState("general");
   const menu = useRef<HTMLDetailsElement>(null);
   const active = snap.projects.filter((p) => p.status === "active");
   const archived = snap.projects.filter((p) => p.status === "archived");
@@ -55,24 +56,25 @@ function ProjectSwitcher() {
   return <div className="project-switcher">
     <label className="sidebar-label" htmlFor="proj">Your project</label>
     <div className="flex min-w-0 items-center gap-1">
-      <select id="proj" className="project-select" disabled={busy} title={busy ? "Finish or stop the current task before switching projects" : "Switch game project"} value={projectId ?? ""} onChange={(e) => actions.selectProject(e.target.value)}>
+      <select id="proj" className="project-select" disabled={busy} title={busy ? "Finish or stop the current task before switching projects" : "Switch project"} value={projectId ?? ""} onChange={(e) => actions.selectProject(e.target.value)}>
         {active.length === 0 && <option value="">No active projects</option>}{active.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
       </select>
       <details ref={menu} className="popover-menu shrink-0">
         <summary className="icon-button" aria-label="Project actions" title="Project actions"><MoreHorizontal className="h-4 w-4" /></summary>
         <div className="menu-surface left-0">
-          <button disabled={busy} onClick={() => { setName(""); setFolder(""); setDlg("new"); closeMenu(); }}><Plus className="h-4 w-4" />New project</button>
-          <button disabled={busy || !project} onClick={() => { setName(project?.name ?? ""); setFolder(project?.folderPath ?? ""); setDlg("rename"); closeMenu(); }}><Pencil className="h-4 w-4" />Edit project & folder</button>
+          <button disabled={busy} onClick={() => { setName(""); setFolder(""); setProjectType("general"); setDlg("new"); closeMenu(); }}><Plus className="h-4 w-4" />New project</button>
+          <button disabled={busy || !project} onClick={() => { setName(project?.name ?? ""); setFolder(project?.folderPath ?? ""); setProjectType(project?.projectType??"general"); setDlg("rename"); closeMenu(); }}><Pencil className="h-4 w-4" />Edit project & folder</button>
           <button disabled={busy || !project} onClick={archive}><Archive className="h-4 w-4" />Archive project</button>
           {archived.length > 0 && <div className="menu-subsection"><p>Restore project</p>{archived.map((p) => <button disabled={busy} key={p.id} onClick={() => { actions.updateProject(p.id, { status: "active" }); actions.selectProject(p.id); closeMenu(); }}>{p.name}</button>)}</div>}
         </div>
       </details>
     </div>
     <Dialog open={dlg !== null} onOpenChange={(open) => !open && setDlg(null)}><DialogContent>
-      <DialogHeader><DialogTitle>{dlg === "new" ? "New project" : "Edit project"}</DialogTitle><DialogDescription>A separate home for this game's conversations, notes and assets.</DialogDescription></DialogHeader>
-      <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); if (dlg === "new") actions.createProject(name, folder); else if (project) actions.updateProject(project.id, { name: name.trim() || project.name, folderPath: folder }); setDlg(null); }}>
-        <label className="block text-sm font-bold">Name<input autoFocus className="field mt-1.5" value={name} onChange={(e) => setName(e.target.value)} placeholder="My cozy game" /></label>
-        <label className="block text-sm font-bold">Project folder<input className="field mt-1.5" value={folder} onChange={(e) => setFolder(e.target.value)} placeholder="Choose a game project folder" />
+      <DialogHeader><DialogTitle>{dlg === "new" ? "New project" : "Edit project"}</DialogTitle><DialogDescription>A separate home for this project's conversations, notes and assets.</DialogDescription></DialogHeader>
+      <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); if (dlg === "new") actions.createProject(name, folder, projectType); else if (project) actions.updateProject(project.id, { name: name.trim() || project.name, folderPath: folder,projectType }); setDlg(null); }}>
+        <label className="block text-sm font-bold">Name<input autoFocus className="field mt-1.5" value={name} onChange={(e) => setName(e.target.value)} placeholder="Something worth making" /></label>
+        <label className="block text-sm font-bold">Project type<select className="field mt-1.5" aria-label="Project type" value={projectType} onChange={e=>setProjectType(e.target.value)}>{PROJECT_TYPES.map(type=><option key={type.id} value={type.id}>{type.label}</option>)}</select></label>
+        <label className="block text-sm font-bold">Project folder<input className="field mt-1.5" value={folder} onChange={(e) => setFolder(e.target.value)} placeholder="Choose a project folder" />
           <button type="button" className="btn mt-2" onClick={async () => { try { const selected = await window.nightshift.pickFolder(); if (selected) setFolder(selected); } catch (error) { toast.error(String((error as Error).message)); } }}>Browse folders…</button>
           <span className="mt-2 block text-xs font-normal text-muted-foreground">Browse grants project access. A typed or imported path needs to be chosen once before tools can use it.</span>
         </label>
@@ -134,7 +136,7 @@ export function Shell() {
       {loadError && <p role="alert" className="bg-destructive/20 px-6 py-2 text-sm">Could not open local storage ({loadError}). Export a backup before closing.</p>}
       <main className={`studio-content view-${view}`}><div className="notebook-binding" aria-hidden="true">{Array.from({length:8},(_,i)=><i key={i}/>)}</div>
         {!settings.hideArtwork && ["desk", "team", "notebook"].includes(view) && <AgentArtwork key={artId} agentId={artId} />}
-        <div ref={viewRef} className="studio-page relative z-[1] h-full min-h-0">{!projectId && !["settings", "memory"].includes(view) ? <div className="grid h-full place-items-center p-8 text-center"><div><p className="font-display text-2xl">A fresh page.</p><p className="mt-2 text-sm text-muted-foreground">Create a game project from the project menu to settle in.</p></div></div> : view === "desk" ? <Desk rightOpen={rightOpen} /> : view === "team" ? <TeamView /> : view === "atlas" ? <FeatureAtlas initialNoteId={atlasTarget} /> : view === "notebook" ? <Notebook rightOpen={rightOpen} initialNoteId={notebookTarget} /> : view === "inbox" ? <InboxView go={setView} /> : view === "bible" ? <BibleView /> : view === "assets" ? <AssetsView /> : view === "memory" ? <MemoryView /> : <SettingsView />}</div>
+        <div ref={viewRef} className="studio-page relative z-[1] h-full min-h-0">{!projectId && !["settings", "memory"].includes(view) ? <div className="grid h-full place-items-center p-8 text-center"><div><p className="font-display text-2xl">A fresh page.</p><p className="mt-2 text-sm text-muted-foreground">Create a project from the project menu to settle in.</p></div></div> : view === "desk" ? <Desk rightOpen={rightOpen} /> : view === "team" ? <TeamView /> : view === "atlas" ? <FeatureAtlas initialNoteId={atlasTarget} /> : view === "notebook" ? <Notebook rightOpen={rightOpen} initialNoteId={notebookTarget} /> : view === "inbox" ? <InboxView go={setView} /> : view === "bible" ? <BibleView /> : view === "assets" ? <AssetsView /> : view === "memory" ? <MemoryView /> : <SettingsView />}</div>
       </main>
     </div>
     <Dialog open={rosterOpen} onOpenChange={setRosterOpen}><DialogContent><DialogHeader><DialogTitle>Your studio crew</DialogTitle><DialogDescription>Different specialties. One shared project direction.</DialogDescription></DialogHeader><div className="grid max-h-[60vh] grid-cols-2 gap-2 overflow-y-auto">{AGENTS.map((a) => <button key={a.id} className="roster-card" onClick={() => { setRosterOpen(false); setAgent(a.id); }}><span className="agent-initial">{a.initial}</span><span><span className="block font-bold">{a.name}</span><span className="text-xs text-muted-foreground">{a.role}</span></span></button>)}</div></DialogContent></Dialog>

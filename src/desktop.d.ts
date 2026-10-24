@@ -2,6 +2,9 @@ type StudioModel = {id:string;name:string;isDefault?:boolean};
 type StudioConnection = {available?:boolean;connected:boolean;description:string};
 type StudioIntegrations = {blender:{available:boolean;path?:string;version?:string};project:{engine:string;version?:string;descriptor?:string;assetsPath?:string;liveEditor:boolean;details:string}};
 interface Window {nightshift:{
+ studioWork(projectId:string,prompt:string):Promise<{status:string;text:string;model?:string;taskId:string;roomId:string;artifactIds?:string[]}>;
+ roomComment(projectId:string,roomId:string,text:string):Promise<void>;
+ readArtifact(taskId:string,artifactId:string):Promise<{artifact:NonNullable<import('./lib/studio/model').Task['artifacts']>[number];text:string;observation:{status:string;sha256:string;checkedAt:number;limitations:string}}>;
  featureCreate(projectId:string,noteId:string):Promise<import('./lib/studio/model').Note>;
  featureSave(projectId:string,noteId:string,version:number,patch:{title:string;body:string;feature:import('./lib/studio/features').FeatureSpec}):Promise<import('./lib/studio/model').Note>;
  featureInspect(projectId:string,noteId:string):Promise<import('./lib/studio/model').Note>;

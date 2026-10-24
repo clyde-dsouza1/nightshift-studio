@@ -1,0 +1,16 @@
+[
+ {"id":"general","label":"General creative project"},
+ {"id":"game","label":"Game"},
+ {"id":"app","label":"Desktop app or software"},
+ {"id":"web","label":"Website or SaaS"},
+ {"id":"mobile","label":"Mobile app"},
+ {"id":"art","label":"Illustration or visual design"},
+ {"id":"3d","label":"3D or CAD"},
+ {"id":"animation","label":"Animation or film"},
+ {"id":"audio","label":"Music or sound"},
+ {"id":"writing","label":"Writing or narrative"},
+ {"id":"research","label":"Research"},
+ {"id":"hardware","label":"Electronics or robotics"},
+ {"id":"automation","label":"Automation"},
+ {"id":"mixed","label":"Mixed disciplines"}
+]
