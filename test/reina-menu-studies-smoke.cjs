@@ -1,2 +1,100 @@
-const {_electron}=require('playwright'),fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
-(async()=>{const root=path.resolve(__dirname,'..'),dir=fs.mkdtempSync(require('./helpers.cjs').tempPrefix('menu-preview-')),env={...process.env,NIGHTSHIFT_PREVIEW_DATA:dir,NIGHTSHIFT_DESIGN:path.join(root,'designs/reina-menu-studies/index.html')};delete env.ELECTRON_RUN_AS_NODE;const app=await _electron.launch({args:[path.join(root,'test/reina-preview-entry.cjs')],env});try{const page=await app.firstWindow(),errors=[];page.on('pageerror',e=>errors.push(e.message));await page.locator('#scene h1').waitFor();for(const study of ['undertow','signal','fieldwork']){await page.reload();await page.locator('#scene h1').waitFor();await page.locator(`[data-study="${study}"]`).click();await page.locator('[data-page="talk"]').click();await page.waitForTimeout(800);assert.equal(await page.locator('.portrait').evaluate(img=>img.complete&&img.naturalWidth>0),true);await page.evaluate(()=>window.scrollTo(0,0));assert.equal(await page.locator('.world').evaluate(el=>el.scrollLeft),0);assert.equal(await page.evaluate(()=>window.scrollX),0);await page.screenshot({path:path.join(root,'designs/reina-menu-studies',study+'.png')});await page.locator('[data-page="room"]').click();await page.waitForTimeout(70);await page.locator('[data-page="notebook"]').click();await page.waitForTimeout(70);await page.locator('[data-page="talk"]').click();await page.waitForTimeout(850);assert.equal(await page.locator('[data-page="talk"]').getAttribute('aria-current'),'page','rapid return must win');await page.locator('[data-page="room"]').click();await page.locator('#scene h1').filter({hasText:'In good company'}).waitFor();await page.locator('[data-mention="nagi"]').click();assert.match(await page.locator('#composer textarea').inputValue(),/@Nagi/);await page.locator('#composer textarea').fill('Preview question '+study);await page.locator('#composer textarea').press('Enter');await page.getByText('Preview question '+study,{exact:true}).waitFor();await page.locator('[data-page="talk"]').click();await page.locator('[data-agent="hana"]').waitFor();await page.locator('[data-agent="hana"]').click();await page.locator('#save-note').click();await page.locator('#open-note').click();await page.locator('#note').waitFor();assert.match(await page.locator('#note').inputValue(),/Hana \/ agreed direction/);await page.locator('#settings-open').click();await page.locator('#motion').click();await page.keyboard.press('Escape');assert.equal(await page.locator('#overlay').isVisible(),false);await app.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows()[0].setSize(1040,760));assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);await app.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows()[0].setSize(1480,980));}await page.emulateMedia({reducedMotion:'reduce'});await page.locator('[data-page="archive"]').click();assert.equal(await page.locator('.wipe').count(),0);assert.deepEqual(errors,[]);console.log('REINA STUDIES PASS: three layouts/portraits, rapid navigation latest intent, mentions/Enter, inline note consent/editing, settings/Escape, 1040 layout and reduced motion; scripted only.');}finally{await app.close();}})().catch(e=>{console.error(e);process.exitCode=1});
+const {_electron}=require('playwright');
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+const root=path.resolve(__dirname,'..'),artifacts=path.join(root,'designs/reina-menu-studies');
+const dir=fs.mkdtempSync(require('./helpers.cjs').tempPrefix('menu-preview-'));
+const env={...process.env,NIGHTSHIFT_PREVIEW_DATA:dir,NIGHTSHIFT_DESIGN:path.join(artifacts,'index.html')};
+delete env.ELECTRON_RUN_AS_NODE;
+(async()=>{
+  const app=await _electron.launch({args:[path.join(root,'test/reina-preview-entry.cjs')],env});
+  try{
+    const page=await app.firstWindow(),errors=[];
+    page.on('pageerror',error=>errors.push(error.message));
+    await page.locator('#scene h1').waitFor();
+    await page.evaluate(async()=>{await document.fonts.ready;});
+    assert.equal(await page.evaluate(()=>document.fonts.check('800 24px "Nightshift Grotesk"')),true);
+    const settle=()=>page.waitForFunction(()=>document.querySelector('#stage-frame').dataset.transitioning!=='true'&&document.querySelectorAll('.wipe').length===0);
+    const go=async id=>{await page.locator(`[data-page="${id}"]`).click();await settle();};
+    const pick=async id=>{await page.locator(`.agent-picker [data-agent="${id}"]`).click();await settle();};
+    const palettes=[];
+    for(const study of ['undertow','signal','fieldwork']){
+      await page.locator(`[data-study="${study}"]`).click();await go('talk');await pick('reina');
+      await page.waitForTimeout(350);
+      assert.equal(await page.locator('.portrait').evaluate(img=>img.complete&&img.naturalWidth>0),true);
+      palettes.push(await page.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue('--ink')));
+      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+      await page.screenshot({path:path.join(artifacts,study+'.png')});
+      const header=await page.locator('.topbar').boundingBox();
+      await page.locator('[data-page="room"]').click();
+      assert.equal(await page.locator('#stage-frame > #scene-curtain > .wipe').count(),1);
+      assert.equal(await page.locator('.wipe').evaluate(el=>getComputedStyle(el).position),'absolute');
+      assert.equal(await page.locator('#stage-frame').evaluate(el=>getComputedStyle(el).overflowX),'clip');
+      assert.deepEqual(await page.locator('.topbar').boundingBox(),header);
+      assert.equal(await page.locator('.navigation').evaluate(el=>el.getAnimations({subtree:true}).filter(animation=>animation.constructor.name==='Animation').length),0,'navigation does not replay its arrival');
+      await page.waitForTimeout(65);await page.locator('[data-page="notebook"]').click();
+      await page.waitForTimeout(65);await page.locator('[data-page="talk"]').click();await settle();
+      assert.equal(await page.locator('[data-page="talk"]').getAttribute('aria-current'),'page');
+      await page.locator('.agent-picker [data-agent="hana"]').click();
+      await page.waitForTimeout(65);await page.locator('.agent-picker [data-agent="reina"]').click();await settle();
+      assert.equal(await page.locator('#scene h1').textContent(),'Reina.','latest agent intent wins');
+      await pick('hana');
+      if(await page.locator('#save-note').count())await page.locator('#save-note').click();
+      await page.locator('#open-note').click();await settle();
+      assert.equal((await page.locator('#note').inputValue()).match(/Hana \/ agreed direction/g).length,1);
+    }
+    assert.equal(new Set(palettes).size,3);
+    await page.reload();await page.locator('#scene h1').waitFor();await go('talk');await pick('hana');
+    assert.equal(await page.locator('#save-note').count(),0,'kept note survives reload');
+    await pick('nagi');await page.locator('#composer textarea').fill('A draft that stays with Nagi');
+    await pick('reina');assert.equal(await page.locator('#composer textarea').inputValue(),'');
+    await pick('nagi');assert.equal(await page.locator('#composer textarea').inputValue(),'A draft that stays with Nagi');
+    await page.locator('#composer textarea').fill('Check this feeling');await page.locator('#composer textarea').press('Enter');
+    assert.equal(await page.getByText('Check this feeling',{exact:true}).count(),1);
+    assert.equal(await page.locator('.typing-dots i').count(),3);
+    assert.match(await page.locator('#typing-status').textContent(),/Nagi.*ragequitting/);
+    assert.equal(await page.locator('#composer button').isDisabled(),true);
+    await page.screenshot({path:path.join(artifacts,'typing.png')});
+    await pick('aki');assert.equal(await page.locator('.typing-dots i').count(),0);
+    await page.waitForTimeout(2800);await pick('nagi');
+    assert.equal(await page.locator('.reading .message .speaker').filter({hasText:'Nagi'}).count(),2,'delayed reply delivered once to original channel');
+    assert.equal(await page.locator('#composer button').isEnabled(),true);
+    await go('room');await page.locator('[data-mention="reina"]').click();
+    assert.match(await page.locator('#composer textarea').inputValue(),/@Reina/);
+    await page.locator('#composer textarea').fill('@Reina Make this legible');await page.locator('#composer textarea').press('Enter');
+    assert.match(await page.locator('#typing-status').textContent(),/Reina/);
+    assert.equal(await page.locator('.portrait').getAttribute('data-agent'),'reina');
+    await page.locator('#settings-open').focus();await page.keyboard.press('ArrowDown');await page.waitForTimeout(550);
+    assert.equal(await page.locator('#settings-open').getAttribute('aria-expanded'),'true');
+    assert.equal(await page.locator('[data-utility="appearance"]').evaluate(el=>el===document.activeElement),true);
+    assert.ok((await page.locator('#utility-menu').boundingBox()).width<400);
+    await page.screenshot({path:path.join(artifacts,'radial-menu.png')});
+    await page.keyboard.press('ArrowDown');await page.keyboard.press('Enter');
+    assert.equal(await page.locator('[data-utility="motion"]').getAttribute('aria-checked'),'true');
+    await page.keyboard.press('Escape');
+    assert.equal(await page.locator('#settings-open').evaluate(el=>el===document.activeElement),true);
+    await page.locator('#settings-open').click();await page.locator('[data-utility="appearance"]').click();
+    assert.equal(await page.locator('#theme').evaluate(el=>el===document.activeElement),true);
+    await page.locator('#theme').selectOption('plum');await page.keyboard.press('Escape');
+    assert.equal(await page.locator('#overlay').isVisible(),false);
+    await page.locator('#settings-open').click();await page.locator('[data-utility="motion"]').click();await page.keyboard.press('Escape');
+    await page.locator('#settings-open').click();await page.locator('#scene h1').click();
+    assert.equal(await page.locator('#settings-open').getAttribute('aria-expanded'),'false');
+    for(const [width,height] of [[1480,980],[1040,760],[760,900],[430,900],[320,820]]){
+      await app.evaluate(({BrowserWindow},size)=>BrowserWindow.getAllWindows()[0].setSize(...size),[width,height]);
+      await page.waitForTimeout(100);
+      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,`no horizontal overflow at ${width}`);
+      await page.locator('#settings-open').click();await page.waitForTimeout(550);
+      for(const button of await page.locator('[data-utility]').all()){
+        assert.equal(await button.evaluate(el=>{const b=el.getBoundingClientRect();return b.left>=0&&b.right<=innerWidth&&b.top>=0&&b.bottom<=innerHeight;}),true,`fan fits ${width}`);
+      }
+      await page.keyboard.press('Escape');
+      if(width===430)await page.screenshot({path:path.join(artifacts,'mobile.png')});
+    }
+    await page.emulateMedia({reducedMotion:'reduce'});await go('archive');
+    assert.equal(await page.locator('.wipe').count(),0);
+    await page.locator('#settings-open').click();
+    assert.equal(await page.locator('[data-utility="motion"]').getAttribute('aria-checked'),'true');
+    assert.equal(await page.locator('#utility-menu').evaluate(el=>el.getAnimations({subtree:true}).length),0);
+    assert.deepEqual(errors,[]);
+    console.log('REINA STUDIES PASS: three palettes/layouts; loaded art/fonts; center-only motion; rapid page/agent intent; per-channel drafts and scripted typing; delayed delivery; persisted inline notebook consent; radial keyboard/focus/light-dismiss; 1480/1040/760/430/320 layouts; reduced motion. No model calls.');
+  }finally{await app.close();}
+})().catch(error=>{console.error(error);process.exitCode=1;});

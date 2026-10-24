@@ -1,0 +1,15 @@
+{
+  "RemovedOldSetupFiles": 34,
+  "RemovedLogs": 35,
+  "RemovedBytes": 2246721800.0,
+  "CurrentSetupHashMatches": true,
+  "CurrentVersion": "0.14.1",
+  "RemovedObsoleteHelperFiles": 7,
+  "RecursiveFixtureCleanup": "Not performed: automatic approval review rejected the broad recursive deletion; disposable fixture directories retained.",
+  "Preserved": [
+    "Current 0.14.1 installer, blockmap, update metadata and unpacked build",
+    "Source, bundled artwork, fonts and dependencies",
+    "Small validation evidence JSON files",
+    "Installed application and AppData database were outside cleanup scope"
+  ]
+}
