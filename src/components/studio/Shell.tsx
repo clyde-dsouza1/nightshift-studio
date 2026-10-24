@@ -6,7 +6,7 @@ import { AGENTS, PROJECT_TYPES } from "@/lib/studio/model";
 import { THEMES, themeById } from "@/lib/studio/themes";
 import { Desk } from "./Desk";
 import { FeatureAtlas } from "./FeatureAtlas";
-import { turnPage, revealSections } from "@/lib/studio/motion";
+import { turnPage, revealSections, sweepPage } from "@/lib/studio/motion";
 import { TeamView } from "./TeamView";
 import { AgentArtwork } from "./AgentArtwork";
 import { Notebook } from "./Notebook";
@@ -89,10 +89,13 @@ export function Shell() {
   const { snap, settings, projectId, actions, ready, loadError, busy } = useStudio();
   const [view, setView] = useState<View>("desk");
   const viewRef = useRef<HTMLDivElement>(null);
+  const firstPage = useRef(true);
   useEffect(() => {
     const cancel = view !== "desk" ? turnPage(viewRef.current) : undefined;
+    const stopSweep = firstPage.current ? undefined : sweepPage();
+    firstPage.current = false;
     const stopReveal = revealSections(viewRef.current);
-    return () => { cancel?.(); stopReveal(); };
+    return () => { cancel?.(); stopSweep?.(); stopReveal(); };
   }, [view, projectId]);
   useEffect(() => {
     const outside = (event: PointerEvent) => document.querySelectorAll<HTMLDetailsElement>('details.popover-menu[open]').forEach(menu => { if (!menu.contains(event.target as Node)) menu.open = false; });

@@ -28,3 +28,28 @@ export function revealSections(root: HTMLElement | null) {
   root?.querySelectorAll('.settings-card, .team-message').forEach(section => observer.observe(section));
   return () => { observer.disconnect(); animations.forEach(animation => animation.cancel()); };
 }
+
+// One opaque arrow covers the viewport; cleanup makes rapid navigation interruptible.
+export function sweepPage() {
+  if (!motionAllowed()) return;
+  const curtain = document.createElement('div');
+  curtain.className = 'page-arrow-wipe';
+  curtain.setAttribute('aria-hidden', 'true');
+  document.body.append(curtain);
+  const animation = curtain.animate([
+    { transform: 'translateX(-110%)' },
+    { transform: 'translateX(-4%)', offset: .44 },
+    { transform: 'translateX(-4%)', offset: .54 },
+    { transform: 'translateX(110%)' },
+  ], { duration: 620, easing: 'cubic-bezier(.65,0,.25,1)' });
+  const remove = () => { animation.cancel(); curtain.remove(); };
+  animation.onfinish = remove;
+  const media = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const stop = () => { if (!motionAllowed()) remove(); };
+  media.addEventListener('change', stop);
+  const observer = new MutationObserver(stop);
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-motion','data-focus'] });
+  const clean = () => { remove(); observer.disconnect(); media.removeEventListener('change', stop); };
+  animation.onfinish = clean;
+  return clean;
+}
