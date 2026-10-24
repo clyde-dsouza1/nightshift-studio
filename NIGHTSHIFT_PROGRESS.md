@@ -34,7 +34,7 @@ Baseline verification executed: `npm test` — 68/68 pass. Baseline version/fram
 
 ## Current state and next action
 
-Core pipeline implemented and live-checked; v0.13.0 packaged. All twelve authorized live attempts are consumed. Release/install verification is being completed within the usage reserve. Next development action after this run: automatic internal Nagi-to-Hana idea capture with consent and privacy tests; currently the handoff uses manual buttons.
+Core pipeline implemented and live-checked; v0.13.0 published to the private repository and installed successfully. All twelve authorized live attempts are consumed. Release/install verification passed within the usage reserve. Next development action after this run: automatic internal Nagi-to-Hana idea capture with consent and privacy tests; currently the handoff uses manual buttons.
 
 ## Checkpoint — identity, durable engine and first Studio Room slice
 
@@ -77,3 +77,11 @@ Next concrete action: complete v0.13.0 package/installed preservation checks and
 - Twelve live attempts completed: one real Studio Work pipeline, scoped exact-byte native write, initial and refined voice samples. Hana/Reina samples became more differentiated after refinement; longitudinal and cross-model consistency remains unproven. See docs/VOICE-LIVE-REVIEW.md.
 - Scope still remaining: automatic internal idea capture, new character model sheets/stickers, broader editor/cloud bridges, experiment isolation and full advanced roadmap. Existing approved artwork is retained. File hash observations verify saved bytes only, not deliverable correctness.
 - Wrapping at 23% short-window / 88% weekly remaining to protect the requested reserve. No background continuation or extra live inference is scheduled.
+
+## Release checkpoint — v0.13.0 installed
+
+- Private source checkpoints pushed to main. Release: https://github.com/clyde-dsouza1/nightshift-studio/releases/tag/v0.13.0 (installer, blockmap, checksum-validated latest.yml).
+- Silent installer exited 0. Installed version 0.13.0; all 26 desktop CJS/JSON files match tested source and all eight portrait/sticker images match the approved assets.
+- Read-only pre-upgrade database baseline: 66 total records, no active tasks. All 31 existing core project/note/version/message/decision/proposal/task records compare equal after upgrade. Four conversation entries present, zero renderer errors. Installed Studio Work and native execution room smoke checks pass with offline inference fixtures; no extra model calls.
+- This verifies a local silent update and published private update feed, not a network auto-update round trip.
+- Stop here to preserve the usage reserve. Next development action: automatic Nagi-to-Hana internal idea capture, with owner consent before notebook promotion and privacy/interruption/restart tests. No scheduled continuation.
