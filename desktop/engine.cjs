@@ -8,6 +8,7 @@ const list=(value,max)=>Array.isArray(value)&&value.length<=max;
 const short=(value,max=4000)=>typeof value==='string'&&value.trim().length>0&&value.length<=max;
 const stages=['discussed-idea','captured-draft','approved-design','approved-implementation','verified-result'];
 function validateTask(task){
+ if(task.sourceNoteIds!==undefined&&(!Array.isArray(task.sourceNoteIds)||task.sourceNoteIds.length>256||task.sourceNoteIds.some(id=>typeof id!=='string'||!id.trim()||id.length>150)))throw Error('Invalid task source references.');
  if(task.handoff){const h=task.handoff;if(h.source!=='hana'||h.destination!=='aki'||h.approval!=='proposal-only'||h.originalNote?.audience!=='shared'||h.originalNote?.id!==h.proposal?.noteId||h.originalNote.version!==h.proposal.sourceVersion||h.proposal.projectId!==task.projectId||!Array.isArray(h.approvedDecisionIds))throw Error('Invalid handoff snapshot');}
  if(task.schemaVersion===undefined)return; // Existing planning records retain their legacy schema.
  if(task.schemaVersion!==1)throw Error('Unsupported execution schema');
@@ -32,7 +33,8 @@ class StudioEngine {
   const assignments=options.assignments|| (options.specialistId?[{specialistId:options.specialistId,headId:specialist(options.specialistId).headId,question:request.slice(0,4000),depth:1}]:[]);
   if(!list(assignments,2))throw Error('Delegation limit exceeded.');for(const a of assignments)validateAssignment(a);
   if(new Set(assignments.map(a=>a.specialistId)).size!==assignments.length)throw Error('Duplicate specialist assignment.');
-  const context=this.store.agentContext(projectId,owner),now=Date.now(),task={id:id('execution'),schemaVersion:1,projectId,owner,kind,title:request.slice(0,100),request,detail:request,status:'running',context,dependencies:[],evidence:[],verification:'unverified',...(assignments.length?{assignments}:{}),createdAt:now,updatedAt:now};
+  const context=this.store.agentContext(projectId,owner),sources=require('./idea-capture.cjs').inferenceSources(context);if(sources.length>256)throw Error('Narrow the shared project context before starting this task.');
+  const now=Date.now(),task={id:id('execution'),schemaVersion:1,projectId,owner,kind,title:request.slice(0,100),request,detail:request,status:'running',context,sourceNoteIds:[...new Set(sources.map(s=>s.id))],dependencies:[],evidence:[],verification:'unverified',...(assignments.length?{assignments}:{}),createdAt:now,updatedAt:now};
   this.save(task,'task.started');this.running=true;return task;
  }
  recordEvent(taskId,type,detail){const task=this.task(taskId);return this.save({...task,updatedAt:Date.now()},type,detail);}

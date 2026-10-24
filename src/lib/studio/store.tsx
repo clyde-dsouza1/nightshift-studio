@@ -79,7 +79,7 @@ function useStudioState(adapterFactory: () => StorageAdapter) {
     if(event.type==='group-speaker'){setRuntimeText('');setRuntimeSpeakerId(event.text??null);}
     if(event.type==='delta') setRuntimeText(t=>t+(event.text??''));
     if(event.type==='activity') setRuntimeActivity(event.text??'Working…');
-    if(event.type==='team-updated' || event.type==='assets-updated' || event.type==='review-updated' || event.type==='tasks-updated' || event.type==='notebook-updated' || event.type==='research-updated' || event.type==='artbook-updated') {
+    if(event.type==='ideas-updated' || event.type==='team-updated' || event.type==='assets-updated' || event.type==='review-updated' || event.type==='tasks-updated' || event.type==='notebook-updated' || event.type==='research-updated' || event.type==='artbook-updated') {
       void window.nightshift.load().then((loaded: Snapshot) => commit({ ...ref.current, notes: loaded.notes, noteVersions: loaded.noteVersions, messages: Array.from(new Map([...ref.current.messages,...loaded.messages].map(m=>[m.id,m] as const)).values()), tasks: loaded.tasks, teamRooms: loaded.teamRooms, teamMessages: loaded.teamMessages, assets: loaded.assets, reviews: loaded.reviews }));
     }
   }), []);
@@ -260,7 +260,7 @@ function useStudioState(adapterFactory: () => StorageAdapter) {
       try {
         await window.nightshift.put('messages',m);
         const response=await window.nightshift.run(projectId,agentId,mode,text);
-        upsert('messages',{id:uid('msg'),projectId,agentId,mode,artDraft:response.artDraft,notebookDraft:response.notebookDraft,notebookNoteId:response.notebookNoteId,role:response.status==='completed'?'agent':'system',provenance:response.status==='completed'?(response.provenance??'model'):'system',model:response.model,createdAt:Date.now(),text:response.status==='completed'?response.text:('Turn stopped. '+response.text)});
+        upsert('messages',response.capturedMessage??{id:uid('msg'),projectId,agentId,mode,contextSources:response.contextSources,artDraft:response.artDraft,notebookDraft:response.notebookDraft,notebookNoteId:response.notebookNoteId,notebookSources:response.notebookSources,notebookIdeas:response.notebookIdeas,role:response.status==='completed'?'agent':'system',provenance:response.status==='completed'?(response.provenance??'model'):'system',model:response.model,createdAt:Date.now(),text:response.status==='completed'?response.text:('Turn stopped. '+response.text)});
       }catch(error){upsert('messages',{id:uid('msg'),projectId,agentId,role:'system',provenance:'system',createdAt:Date.now(),text:`${agent?.name ?? "Agent"} could not complete this turn: `+String((error as Error).message)});}
       finally {setBusy(false);setWorkingAgentId(null);setRuntimeText('');setRuntimeActivity('');}
     },

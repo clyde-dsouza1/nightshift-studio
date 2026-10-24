@@ -29,6 +29,10 @@ export interface AgentProfile {
 }
 
 export interface Message {
+  contextSources?: {id:string;version:number}[];
+  ideaCapture?: {title:string;summary:string;questions:string[];sourceNotes:{id:string;version:number}[];status:'pending'|'delivered';deliveredAt?:number};
+  notebookSources?: {id:string;version:number}[];
+  notebookIdeas?: {messageId:string;digest:string}[];
   researchNoteId?: string;
   notebookDraft?: {title:string;body:string;steps:string[];acceptance:string[]};
   notebookNoteId?: string;
@@ -544,6 +548,7 @@ export function buildAgentContext(
   const decisions = s.decisions.filter((d) => d.status === "approved" && (d.projectId === null || d.projectId === projectId));
   const messages = s.messages
     .filter((m) => m.projectId === projectId && m.agentId === agentId)
+    .filter(m=>[...(m.contextSources??[]),...(m.notebookSources??[]),...(m.ideaCapture?.sourceNotes??[])].every(ref=>s.notes.some(n=>n.id===ref.id&&n.version===ref.version&&n.audience==='shared'&&!n.archived&&(n.scope==='studio'||n.projectId===projectId))))
     .sort((a, b) => a.createdAt - b.createdAt)
     .slice(-(opts.maxMessages ?? 12));
   const curated = s.curated.filter((c) => c.id === "studio" || c.id === projectId);
@@ -581,13 +586,14 @@ export function buildBackup(s: Snapshot, includePrivate = true, now = new Date()
 
 export function stripPrivate(s: Snapshot): Snapshot {
   const priv = new Set(s.notes.filter((n) => n.audience === "private").map((n) => n.id));
-  const restricted = new Set(s.tasks.filter(t=>[...(t.sourceNoteIds??[]),...(t.artifacts??[]).flatMap(a=>a.sourceIds)].some(id=>!s.notes.some(n=>n.id===id&&n.audience==='shared'&&!n.archived&&(n.scope==='studio'||n.projectId===t.projectId)))).map(t=>t.id));
+  const restricted = new Set(s.tasks.filter(t=>[...(t.sourceNoteIds??[]),...(t.artifacts??[]).flatMap(a=>a.sourceIds),...(t.handoff?[t.handoff.originalNote.id]:[])].some(id=>!s.notes.some(n=>n.id===id&&n.audience==='shared'&&!n.archived&&(n.scope==='studio'||n.projectId===t.projectId)))).map(t=>t.id));
   return {
     ...s,
+    messages:s.messages.filter(m=>[...(m.contextSources??[]),...(m.notebookSources??[]),...(m.ideaCapture?.sourceNotes??[])].every(source=>s.notes.some(n=>n.id===source.id&&n.audience==='shared'&&!n.archived&&(n.scope==='studio'||n.projectId===m.projectId)))).map(({contextSources,ideaCapture,notebookSources,notebookIdeas,...message})=>message),
     notes: s.notes.filter((n) => !priv.has(n.id)).map(n=>n.feature?{...n,featureInspection:undefined,feature:{...n.feature,dependencies:n.feature.dependencies.filter(id=>!priv.has(id)),researchNoteIds:n.feature.researchNoteIds.filter(id=>!priv.has(id))}}:n),
-    noteVersions: s.noteVersions.filter((v) => !priv.has(v.noteId)).map(v=>{const record=v as NoteVersion & {feature?:import('./features').FeatureSpec;featureInspection?:unknown};return {...record,featureInspection:undefined,...(record.feature?{feature:{...record.feature,dependencies:record.feature.dependencies.filter(id=>!priv.has(id)),researchNoteIds:record.feature.researchNoteIds.filter(id=>!priv.has(id))}}:{})};}),
+    noteVersions: s.noteVersions.filter(v=>v.audience==='shared'&&s.notes.some(n=>n.id===v.noteId&&n.audience==='shared')).map(v=>{const record=v as NoteVersion & {feature?:import('./features').FeatureSpec;featureInspection?:unknown};return {...record,featureInspection:undefined,...(record.feature?{feature:{...record.feature,dependencies:record.feature.dependencies.filter(id=>!priv.has(id)),researchNoteIds:record.feature.researchNoteIds.filter(id=>!priv.has(id))}}:{})};}),
     reviews: s.reviews.filter((r) => !priv.has(r.noteId)),
-    tasks: s.tasks.map(task => ({...task,result:restricted.has(task.id)?undefined:task.result,sourceNoteIds:task.sourceNoteIds?.filter(id=>!priv.has(id)),artifacts:undefined,evidence:restricted.has(task.id)?[]:task.evidence?.filter(e=>e.source==='owner'),handoffs:restricted.has(task.id)?[]:task.handoffs?.map(h=>({...h,artifactIds:[]})),context:task.schemaVersion===1?{project:{id:task.projectId}}:undefined,handoff:task.handoff && !priv.has(task.handoff.originalNote.id) ? task.handoff : undefined})),
+    tasks: s.tasks.map(task => ({...task,result:restricted.has(task.id)?undefined:task.result,sourceNoteIds:task.sourceNoteIds?.filter(id=>!priv.has(id)),artifacts:undefined,evidence:restricted.has(task.id)?[]:task.evidence?.filter(e=>e.source==='owner'),handoffs:restricted.has(task.id)?[]:task.handoffs?.map(h=>({...h,artifactIds:[]})),context:task.schemaVersion===1?{project:{id:task.projectId}}:undefined,handoff:task.handoff && !restricted.has(task.id) ? task.handoff : undefined})),
     events: s.events.map(e=>e.taskId?{...e,provenance:'import',detail:undefined}:e),
     teamRooms:s.teamRooms.filter(r=>!r.taskId||!restricted.has(r.taskId)).map(r=>({...r,artifactIds:undefined})),
     teamMessages:s.teamMessages.filter(m=>(!m.taskId||!restricted.has(m.taskId))&&!(m.sourceNoteIds??[]).some(id=>!s.notes.some(n=>n.id===id&&n.audience==='shared'&&!n.archived&&(n.scope==='studio'||n.projectId===m.projectId)))).map(m=>({...m,artifactId:undefined,sourceNoteIds:undefined})),

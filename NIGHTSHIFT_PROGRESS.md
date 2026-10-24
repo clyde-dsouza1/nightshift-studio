@@ -34,7 +34,7 @@ Baseline verification executed: `npm test` — 68/68 pass. Baseline version/fram
 
 ## Current state and next action
 
-Current source: v0.14.0, Blue Hour redesign and persistent group conversation implemented. Source verification is complete; fresh packaging/install verification is underway. Four newly authorized live replies completed in one room; the combined 16-call validation allowance is exhausted. Original next-phase work (automatic internal Nagi-to-Hana idea capture, new artwork and broader bridges) is still pending.
+Current source: v0.14.1. Blue Hour/group conversations are installed and published in v0.14.0; automatic Nagi → Hana working drafts and source-provenance refinements are implemented and undergoing final packaging. Four newly authorized live replies completed in one room; the combined 16-call validation allowance is exhausted. Original next-phase work (automatic internal Nagi-to-Hana idea capture, new artwork and broader bridges) is still pending.
 
 ## Checkpoint — identity, durable engine and first Studio Room slice
 
@@ -110,3 +110,35 @@ Owner reported personality drift and insufficient Persona-style identity. Added 
 - Repeated 117/117 unit tests, TypeScript and production build; all pass. Current group interaction, pending interruption/restart, physical arrow/IME/reduced-motion and populated notebook/library/settings layout checks pass offline. No additional live inference.
 - Real installed studio inspected read-only: 113 records and no running/queued/waiting-approval tasks, reviews or rooms. A fresh installer is being built from the corrected current source; earlier 0.14.0 artifacts were stale and will not be shipped.
 - Next action: compare packaged archive with current source, preserve real-data baseline, install/update, verify installed records and changed flows, then publish a private release and continue the next scoped milestone.
+
+
+## Release checkpoint — v0.14.0 installed and published
+
+- Source checkpoint 83a2d6c pushed to private main. Fresh installer matches all 85 current desktop and built files. Installer exited 0; installed version is 0.14.0.
+- Read-only baseline: 113 records, no active work. All 37 existing core records compare unchanged; approved eight portrait/sticker assets match. No renderer errors or extra live inference.
+- Installed group continuity/history/restart, pending interruption, physical directional transition/Enter/IME/reduced motion and notebook/library/settings checks pass with offline fixtures.
+- Private release v0.14.0 is published with installer, blockmap and checksum-verified latest.yml. The initial publish request returned 422 after upload; a read-back confirmed the release was already published with all three assets. This is local installer/update-feed verification, not a network auto-update round trip.
+
+## Current increment — automatic Nagi working drafts
+
+- Building on existing messages and Hana confirmations rather than adding another notes panel or workflow framework. One Nagi discussion reply may include a bounded internal thought; no extra inference is started to capture or route it.
+- Captures persist with the actual Nagi response, separate from notebook notes and approvals. Up to four pending thoughts reach Hana on her next normal conversation turn; no unsolicited/background Hana call is started. Hana may offer the existing inline notebook confirmation.
+- Source note versions/audience/project are checked before capture, before and after Hana inference, and again before accepting a notebook offer. Changed/withdrawn/missing sources prevent promotion. Public exports omit internal handoff metadata.
+- Next action: offline contract and actual desktop acceptance checks, then checkpoint and package/install the verified increment.
+
+
+### Handoff verification and specialist review
+
+- 133/133 unit tests, TypeScript and build pass. Real Electron and packaged offline checks passed for capture → restart → next Hana turn → inline consent → one private editable notebook note; no duplicate response or extra background inference. Legacy manual Nagi handoff, gesture, desktop and group paths remain functional.
+- Focused specialist review identified and corrected null-idea source provenance, omitted/partial long-message handoffs falsely marked delivered, non-atomic direct notebook saving, and a transitive Aki/Reina source-withdrawal leak. Fault-injection and actual mocked provider adapter regressions pass. New source provenance cannot retroactively reconstruct untracked older replies.
+- Task records now capture their initial source IDs; over-limit context is rejected before inference instead of silently dropping tracking. Pending handoff metadata stays outside public conversation exports and manually saved Nagi source trails.
+- Release publication now verifies a draft asset's size and SHA-256 before reusing it, and resolves ambiguous publication errors only via fresh confirmation of the exact published tag and all required assets. Two regression tests pass.
+- Two additional live handoff replies have been requested from the owner; no approval has been received and no calls have been made. Keep this optional check pending while finishing independent offline work.
+
+
+### Backend closure — source withdrawal and export history
+
+- Extended provenance through all personal model responses and their actual supplied peer context; completed replies are rechecked after inference. Renderer persistence retains those references. Aki/Reina transitive-provider fixtures and in-flight withdrawal tests pass without live calls.
+- Shared-only exports omit formerly private note versions and orphan history, while full owner backups keep all versions. Missing/foreign legacy handoff sources withhold derived results and snapshots; invalid/oversized source lists reject before storage. Memory preview now respects tracked withdrawal and accurately labels its limited preview scope.
+- Final suite: 137/137 tests; TypeScript passes. Fresh final package is building; no more application-source changes are planned before archive comparison and installed acceptance.
+- Last observed remaining allowance: 25% short window / 73% weekly. Finish the verified 0.14.1 checkpoint and preserve room above the original reserve rather than starting a large new phase. No additional live replies have been approved or used.

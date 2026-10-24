@@ -61,7 +61,7 @@ class Runtime extends CodexClient {
   let route=this.router.choose({provider,settings,complexity,requiresTools}),escalated=false;
   for(;;){
    if(this.controller?.signal.aborted)throw Error('Task stopped.');this.router.reserve({provider,model:route.model,taskId,maxCallsPerTask:options.maxCallsPerTask??5});const started=Date.now();let response;
-   try{response=await this._infer(projectId,agentId,prompt,{...options,_routingSettings:settings,_routingProvider:provider,_routingModel:route.model,_routeReason:route.reason});}
+   try{const tracking=require('./idea-capture.cjs'),context=this.store.agentContext(projectId,agentId,prompt),sources=tracking.inferenceSources(options.researchTask?{project:context.project}:context);tracking.assertSources(this.store,projectId,sources);response=await this._infer(projectId,agentId,prompt,{...options,_routingSettings:settings,_routingProvider:provider,_routingModel:route.model,_routeReason:route.reason});if(response.status==='completed')tracking.assertSources(this.store,projectId,sources);response={...response,contextSources:sources};}
    catch(error){try{this.router.recordOutcome({provider,model:route.model,status:this.controller?.signal.aborted?'interrupted':'failed',durationMs:Date.now()-started,taskId,errorClass:this.controller?.signal.aborted?'cancelled':'request-failure'});}catch(recordError){this.routingError='Model outcome could not be recorded: '+recordError.message;}throw error;}
    const malformed=response.status==='completed'&&options.outputSchema&&!validStructured(response.text,options.outputSchema);
    try{this.router.recordOutcome({provider,model:route.model,status:malformed?'failed':response.status==='completed'?'completed':response.status==='interrupted'?'interrupted':'failed',durationMs:Date.now()-started,usage:response.usage,taskId,errorClass:malformed?'structured-validation':undefined});}catch(error){this.routingError='Model outcome could not be recorded: '+error.message;}
@@ -102,22 +102,34 @@ class Runtime extends CodexClient {
  }
  async hanaTurn(projectId,prompt){
   const {HANA_SCHEMA,parseHanaText,writeRequested,saveDraft}=require('./hana.cjs');
+  const capture=require('./idea-capture.cjs'),{input,ideas}=capture.handoffInput(prompt,capture.pending(this.store,projectId)),sources=capture.noteSources(this.store.agentContext(projectId,'hana'));
+  capture.assertSources(this.store,projectId,sources,ideas);
   const canWrite=writeRequested(prompt,this.store.agentContext(projectId,'hana').messages);
   const previous=[...this.store.agentContext(projectId,'hana').messages].reverse().find(m=>m.role==='agent'&&m.agentId==='hana');
   if(canWrite&&previous?.notebookDraft&&/^(?:yes|yeah|yep|sure|please do|go ahead|save it|write it|write that down)[.!\s]*$/i.test(prompt.trim())){
    const note=require('./hana.cjs').acceptOffer(this.store,projectId,previous.id);this.emit('notebook-updated','');
    return {status:'completed',provenance:'tool',text:`Written to your studio notebook: ${note.title}. It is an editable draft; no development has started.`,notebookDraft:previous.notebookDraft,notebookNoteId:note.id};
   }
-  const response=await this.infer(projectId,'hana',prompt,{quiet:true,textOnly:true,outputSchema:HANA_SCHEMA,maxTokens:3200,system:'Reply only as JSON with reply (natural conversational response) and draft (null, or {title,body,steps,acceptance}). When a concrete idea is forming, offer a coherent notebook draft and ask whether the owner wants it written. Avoid repeated offers after a decline or for trivial chat. A draft is a suggestion, never execution approval. Distinguish open questions. '+(canWrite?'The owner requested notebook writing this turn. Supply a draft if enough context exists; otherwise ask one question.':'No notebook writing has been requested. Do not claim it was saved; ask whether they want it written.')});
+  const response=await this.infer(projectId,'hana',input,{quiet:true,textOnly:true,outputSchema:HANA_SCHEMA,maxTokens:3200,system:'Reply only as JSON with reply (natural conversational response) and draft (null, or {title,body,steps,acceptance}). When a concrete idea is forming, offer a coherent notebook draft and ask whether the owner wants it written. Avoid repeated offers after a decline or for trivial chat. A draft is a suggestion, never execution approval. Distinguish open questions. '+(canWrite?'The owner requested notebook writing this turn. Supply a draft if enough context exists; otherwise ask one question.':'No notebook writing has been requested. Do not claim it was saved; ask whether they want it written.')});
   if(response.status!=='completed')return response;
   let parsed;try{parsed=parseHanaText(response.text);}catch{throw Error('Hana could not format this reply. No notebook changes were made.');}
-  let note;if(canWrite&&parsed.draft){note=saveDraft(this.store,projectId,parsed.draft,'turn_'+require('node:crypto').randomUUID());this.emit('notebook-updated','');}
-  return {...response,text:parsed.reply+(note?'\n\nWritten to your studio notebook as an editable draft.':''),notebookDraft:parsed.draft||undefined,notebookNoteId:note?.id};
+  if(this.controller?.signal.aborted)return {...response,status:'interrupted'};
+  capture.assertSources(this.store,projectId,sources,ideas);
+  const messageId='msg_'+require('node:crypto').randomUUID();
+  let note,result,message;
+  this.store.db.exec('BEGIN IMMEDIATE');try{
+   if(canWrite&&parsed.draft)note=saveDraft(this.store,projectId,parsed.draft,messageId,{withinTransaction:true});
+   result={...response,text:parsed.reply+(note?'\n\nWritten to your studio notebook as an editable draft.':''),notebookDraft:parsed.draft||undefined,notebookNoteId:note?.id,notebookSources:sources,notebookIdeas:ideas.map(({messageId,digest})=>({messageId,digest}))};
+   message={id:messageId,projectId,agentId:'hana',role:'agent',mode:'discuss',provenance:'model',model:result.model,text:result.text,contextSources:response.contextSources||sources,notebookDraft:result.notebookDraft,notebookNoteId:result.notebookNoteId,notebookSources:result.notebookSources,notebookIdeas:result.notebookIdeas,createdAt:Date.now()};
+   this.store.put('messages',message);capture.deliver(this.store,projectId,ideas);this.store.db.exec('COMMIT');
+  }catch(error){this.store.db.exec('ROLLBACK');throw error;}
+  this.emit('ideas-updated','');if(note)this.emit('notebook-updated','');
+  return {...result,capturedMessage:message};
  }
  async run(projectId,agentId,mode,prompt){
   if(['chill','deep-dive'].includes(mode)){if(agentId!=='nagi')throw Error('Conversation style is only available for Nagi.');mode='discuss';}
   if(!ROLES[agentId]||!['discuss','implement'].includes(mode)||typeof prompt!=='string'||!prompt.trim()||prompt.length>100000)throw Error('Invalid request');if(mode==='implement'&&agentId!=='aki')throw Error('Aki coordinates implementation. Specialists offer discussion and review.');if(this.busy)throw Error('A task is already running. Stop or finish it first.');this.busy=true;this.controller=new AbortController();
-  try{if(agentId==='hana')return await this.hanaTurn(projectId,prompt);if(['mei','koharu','reina'].includes(agentId)){
+  try{if(agentId==='hana')return await this.hanaTurn(projectId,prompt);if(agentId==='nagi'&&mode==='discuss')return await require('./idea-capture.cjs').nagiTurn(this,projectId,prompt);if(['mei','koharu','reina'].includes(agentId)){
     const inspect=prompt.match(/^\s*(?:\/blender\s+inspect|(?:please\s+)?inspect)\s+["']?(.+?\.blend)["']?\.?\s*$/i);
     const starter=/^\s*(?:\/blender\s+starter|(?:please\s+)?(?:create|make)(?:\s+me)?\s+(?:a\s+)?(?:blender\s+)?(?:starter\s+scene|supply\s+crate))\.?\s*$/i.test(prompt);
     if(inspect||starter){this.emit('activity','Blender · '+(inspect?'inspecting scene':'creating starter scene'));const result=await this.blenderWork(projectId,inspect?'inspect':'create-starter',inspect?.[1]);return {status:'completed',model:'Blender · fixed scene tool',provenance:'tool',text:(inspect?'Scene inspection completed.':'Starter scene created.')+'\n\n'+result.artifacts.map(a=>a.label+': '+a.path).join('\n')+'\n\nThe files are in your Project library.'};}

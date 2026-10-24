@@ -32,7 +32,7 @@ test('withdrawn, missing and foreign task sources hide derived transcript; midre
 });
 test('source tracking fails closed at the persisted privacy limit rather than dropping provenance',async t=>{
  const f=fixture(t);for(let i=0;i<256;i++)f.store.put('notes',{id:'extra-'+i,projectId:'p',scope:'project',audience:'shared',title:'Reference',body:'Source',version:1});
- let calls=0;const flow=new GroupChat(f.store,f.engine,async()=>{calls++;return {status:'completed',text:'must not infer'};});const result=await turn(f,flow,null,'@hana hello');assert.equal(result.status,'failed');assert.equal(calls,0);assert.match(result.text,/too many shared source notes/);
+ let calls=0;const flow=new GroupChat(f.store,f.engine,async()=>{calls++;return {status:'completed',text:'must not infer'};});await assert.rejects(turn(f,flow,null,'@hana hello'),/Narrow the shared project context/);assert.equal(calls,0);assert.equal(f.store.loadAll().tasks.length,0);
 });
 test('an addressed update during inference queues its actual recipient within the same finite turn',async t=>{
  const f=fixture(t),calls=[];let update;

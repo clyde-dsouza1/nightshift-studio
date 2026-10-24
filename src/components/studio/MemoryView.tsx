@@ -36,10 +36,10 @@ export function MemoryView() {
 
       <section className="panel p-5">
         <div className="flex flex-wrap items-center gap-2">
-          <h2 className="text-lg">What this agent can see</h2>
+          <h2 className="text-lg">Shared context preview</h2>
           <select className="field ml-auto w-auto py-1" value={agent} onChange={(e) => setAgent(e.target.value)} aria-label="Agent">{AGENTS.filter((a) => a.runtime !== "unavailable").map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}</select>
         </div>
-        <input className="field mt-3" placeholder="Relevance search — ranks notes by matching words" value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Relevance search" />
+        <p className="mt-2 text-xs text-muted-foreground">This previews shared notes and recent messages. Agents can also consult other chats in this project and recorded tasks.</p><input className="field mt-3" placeholder="Relevance search — ranks notes by matching words" value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Relevance search" />
         <div className="mt-3 flex flex-wrap gap-2 text-xs">
           <span className="chip text-sage">{ctx.notes.length} shared notes</span>
           <span className="chip">{ctx.decisions.length} approved decisions</span>

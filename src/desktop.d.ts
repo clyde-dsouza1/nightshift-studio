@@ -22,7 +22,7 @@ interface Window {nightshift:{
  pickFolder():Promise<string|null>;openData():Promise<string>;backup():Promise<string>;
  runtimeStatus():Promise<StudioConnection>;
  reviewTask(taskId:string,text:string):Promise<any>;
- run(project:string,agent:string,mode:string,prompt:string):Promise<{text:string;status:string;model?:string;provenance?:"model"|"tool";notebookDraft?:import('./lib/studio/model').Message['notebookDraft'];notebookNoteId?:string;artDraft?:import('./lib/studio/model').ArtDraft}>;
+ run(project:string,agent:string,mode:string,prompt:string):Promise<{text:string;status:string;model?:string;provenance?:"model"|"tool";contextSources?:import('./lib/studio/model').Message['contextSources'];capturedMessage?:import('./lib/studio/model').Message;notebookSources?:import('./lib/studio/model').Message['notebookSources'];notebookIdeas?:import('./lib/studio/model').Message['notebookIdeas'];notebookDraft?:import('./lib/studio/model').Message['notebookDraft'];notebookNoteId?:string;artDraft?:import('./lib/studio/model').ArtDraft}>;
  saveArtbook(projectId:string,messageId:string,share?:boolean):Promise<import('./lib/studio/model').Note>;
  acceptNotebookOffer(projectId:string,messageId:string):Promise<any>;
  research(projectId:string,agentId:string,question:string,urls:string[]):Promise<{status:string;text:string;noteId:string}>;
