@@ -5,3 +5,5 @@ import {StartupAnimation} from './components/studio/StartupAnimation';
 createRoot(document.getElementById('root')).render(<StudioProvider adapterFactory={createDesktopAdapter}><Shell/><StartupAnimation/><Toaster theme="dark" position="bottom-center"/></StudioProvider>);
 import './gesture.css';
 import './field-notes.css';
+
+import './headquarters.css';

@@ -2,6 +2,8 @@ type StudioModel = {id:string;name:string;isDefault?:boolean};
 type StudioConnection = {available?:boolean;connected:boolean;description:string};
 type StudioIntegrations = {blender:{available:boolean;path?:string;version?:string};project:{engine:string;version?:string;descriptor?:string;assetsPath?:string;liveEditor:boolean;details:string}};
 interface Window {nightshift:{
+ usageStatus():Promise<import('./components/studio/UsageBadge').UsageSnapshot>;
+ routingStatus():Promise<{available:boolean;error:string|null;catalogs:{provider:string;observedAt:number;stale:boolean;models:{id:string;name:string;access:string}[]}[];performance:{provider:string;model:string;attempts:number;successes:number;failures:number;averageDurationMs:number|null;lastOutcomes:{cost:{amount:number;currency:string}|null}[]}[];tasks:Record<string,{calls:number;limit:number}>}>;
  studioWork(projectId:string,prompt:string):Promise<{status:string;text:string;model?:string;taskId:string;roomId:string;artifactIds?:string[]}>;
  roomComment(projectId:string,roomId:string,text:string):Promise<void>;
  readArtifact(taskId:string,artifactId:string):Promise<{artifact:NonNullable<import('./lib/studio/model').Task['artifacts']>[number];text:string;observation:{status:string;sha256:string;checkedAt:number;limitations:string}}>;

@@ -50,7 +50,7 @@ Capture: [C desktop](../design/studio-directions-2026-10-24/captures/c-desktop.p
 
 ## Selection
 
-**A is the strongest direction to carry forward.** It answers the owner's typography/asymmetry/punch request most directly and is recognizable without character wallpaper. Use its action spine and composition as the primary identity. Carry C's calm reading measure into long working sessions. Keep B's immediately legible department ownership as a compact state, not a permanent four-portrait banner on every page. These are recommendations for incremental production application, not a claim that the complete redesign is approved or already installed.
+**A is the strongest direction to carry forward.** It answers the owner's typography/asymmetry/punch request most directly and is recognizable without character wallpaper. Use its action spine and composition as the primary identity. Carry C's calm reading measure into long working sessions. Keep B's immediately legible department ownership as a compact state, not a permanent four-portrait banner on every page. This selection was carried into the first production increment under the owner's continuous-implementation authorization; it does not establish owner preference approval of every detail or a complete installed redesign.
 
 Avoid solving the problem by piling additional diagonal stickers onto the existing rounded dashboard. A coherent spatial rule is the identity; the art supports it. The earlier literal spiral notebook is not the new primary shell.
 
@@ -73,4 +73,18 @@ For the Hana interaction, enter any text and choose **Try sample reply**. A scri
 
 Reina visually inspected the actual desktop captures for all three and narrow A/C captures; the test separately verifies all three at all listed widths. Screenshot review establishes composition, not a full accessibility audit or owner preference approval. Production scrolling, long histories, genuine provider events, cross-agent tasks and app integration remain separate acceptance work.
 
-Next concrete UI action: use A as an incremental production shell around existing conversation components, with a compact reading state and measured responsive layout. Preserve runtime/state functionality and apply semantic department roles already handled by the backend milestone. Do not rewrite working storage to match a visual prototype.
+## First production increment
+
+The selected A identity is now applied around the real existing conversation components through `src/headquarters.css`, a final stylesheet import and semantic Shell layout changes. This is separate from the offline study above.
+
+- The existing four Talk-to controls form a vertical department action spine, with short role subtitles. Existing handlers are retained. Four quieter workspace destinations remain: Desk, Notebook, Studio Room and Project library. Settings and contextual More stay accessible.
+- The primary shell is an open, borderless stage. The literal spiral binding markup and page-frame presentation are removed. The agent masthead carries the large type; a dedicated portrait margin keeps actual conversation text clear. Existing themes, approved artwork, inspector, composer and menus remain.
+- The top header accepts the host UsageBadge component. Unavailable limits remain unavailable, rather than becoming invented token counts.
+- Studio Room's heading is restored to normal flow instead of inheriting absolute desk utility positioning. Long room messages use a readable text measure, working artifact links and a stable composer; portraits are suppressed in this technical reading view.
+- Focus mode simplifies the department spine and hides art. App and OS reduced motion still suppress spatial travel. No looping animation, new asset generation, runtime rewrite or inference was introduced by this UI increment.
+
+Validation after integration: production build, TypeScript, `test/gesture-smoke.cjs`, `test/studio-work-smoke.cjs` and `test/desktop-smoke.cjs` passed. The gesture test retains its real SQLite approval/editing, all four artwork assets, dropdown positioning, agent motion, reduced motion, focus and 1040px assertions unchanged. The general desktop test retained themes, project type/actions, inspector movement, notes, library, settings and restart.
+
+An additional actual Electron fixture inspected Studio Room at 1040×760 with nine long contributions, a long research title and a long unbroken path. Header remained in normal flow, composer width exceeded 500px, document and thread had no horizontal overflow, and renderer errors were zero. Actual desktop Hana, 1040 Nagi and both ends of the long room were visually inspected. Captures are adjacent to the source folder: `nightshift-hq-hana.png`, `nightshift-hq-1040.png`, `nightshift-hq-room-1040.png`, `nightshift-hq-room-long-thread.png` and `nightshift-studio-work.png`. These are fixture screenshots, not personal conversation exports or live model evidence.
+
+Next UI acceptance work: prolonged real use, owner critique and compact behavior on especially small windows. Preserve runtime/state functionality and apply further changes incrementally; do not rewrite working storage to match a visual study.
