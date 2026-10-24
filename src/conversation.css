@@ -1,0 +1,54 @@
+/* Reina's reading pass: personality in the frame, generous space for the chat. */
+@font-face{font-family:Nightshift Chat;src:url('/fonts/dm-sans.ttf') format('truetype');font-weight:100 1000;font-display:swap}
+@font-face{font-family:Nightshift Heading;src:url('/fonts/bricolage.ttf') format('truetype');font-weight:200 800;font-display:swap}
+.headquarters-shell .conversation-pane{padding-right:0;position:relative;container-type:inline-size}
+.headquarters-shell .agent-masthead{min-height:98px;padding:21px 32px 15px;flex-shrink:0}
+.headquarters-shell .agent-masthead h2{font:800 36px/1 Nightshift Heading,var(--font-display);letter-spacing:-1.4px}
+.headquarters-shell .agent-masthead>.paper-folio{font-size:8px;margin-bottom:8px;opacity:.75}
+.headquarters-shell .agent-masthead .masthead-line{align-items:center;min-height:56px}
+.headquarters-shell .conversation-pane>.conversation-heading{top:25px;right:32px;gap:10px}
+.headquarters-shell .agent-tagline{font-size:11px;max-width:none}
+.headquarters-shell .message-scroll{scroll-behavior:auto;overflow-anchor:none;overscroll-behavior:contain;scrollbar-gutter:stable}
+.headquarters-shell .conversation-column{width:100%;max-width:840px;padding:24px 32px 12px;margin-inline:auto}
+.headquarters-shell .message-row,.headquarters-shell .message-row.from-user{margin-bottom:17px;display:flex}
+.headquarters-shell .message-row.from-user{justify-content:flex-end}
+.headquarters-shell .message-bubble{width:auto;max-width:min(100%,74ch);padding:17px 20px;font:400 16px/1.7 Nightshift Chat,var(--font-sans);border:1px solid var(--border);border-radius:5px 18px 18px 18px;box-shadow:0 5px 18px #0000000a;overflow-wrap:anywhere}
+.headquarters-shell .agent-message{background:color-mix(in srgb,var(--surface) 96%,var(--background));color:var(--foreground)}
+.headquarters-shell .user-message{max-width:80%;background:color-mix(in srgb,var(--selected) 83%,var(--surface));border-color:color-mix(in srgb,var(--primary) 28%,var(--border));border-radius:18px 5px 18px 18px}
+.headquarters-shell .system-message{background:var(--surface);border-style:dashed;box-shadow:none}
+.headquarters-shell .message-speaker{font:750 10px/1.3 Nightshift Chat,var(--font-sans);letter-spacing:.07em;margin-bottom:10px;text-transform:none}
+.headquarters-shell .message-time{display:block;font:450 10px/1.3 Nightshift Chat,var(--font-sans);margin-top:12px;opacity:.72}
+.headquarters-shell .composer-wrap{width:100%;max-width:840px;margin-inline:auto;padding:8px 32px 12px;flex-shrink:0}
+.headquarters-shell .composer textarea{font:400 16px/1.65 Nightshift Chat,var(--font-sans);min-height:84px;max-height:180px;resize:none;overflow-y:auto}
+.headquarters-shell .composer textarea:focus{outline:0}
+.headquarters-shell .composer{border-radius:20px 20px 20px 6px;background:color-mix(in srgb,var(--surface) 97%,var(--background));padding:13px 17px 11px}
+.headquarters-shell .composer-footnote{padding-top:7px;font-size:9px}
+.headquarters-shell .studio-content.view-desk>.agent-artwork{display:block;right:0;bottom:20%;width:34%;height:64%;max-height:510px;opacity:.34;mask-image:linear-gradient(to right,transparent,#000 35%),linear-gradient(#000 60%,transparent);mask-composite:intersect;pointer-events:none}
+.headquarters-shell.has-inspector .studio-content.view-desk>.agent-artwork{width:30%;opacity:.22}
+.reaction-slot{position:relative;display:block;width:68px;height:56px;flex-shrink:0}
+.headquarters-shell .reaction-slot .agent-reaction{display:block;position:absolute;left:0;top:0;right:auto;bottom:auto;width:64px;padding:0;background:none;border:0;border-radius:0;box-shadow:none;transform:none;animation:reaction-quiet 130ms ease-out both}
+.headquarters-shell .reaction-slot .agent-reaction>span{font:450 10px/1.2 Nightshift Chat,var(--font-sans);color:var(--muted-foreground);white-space:nowrap}
+@keyframes reaction-quiet{from{opacity:0}to{opacity:1}}
+@container(min-width:1040px){.reaction-slot{position:static}.headquarters-shell .reaction-slot .agent-reaction{left:calc(50% + 432px);top:calc(100% + 12px)}}
+@media(max-width:767px){.reaction-slot{width:48px;height:48px}.headquarters-shell .reaction-slot .agent-reaction{width:48px}.headquarters-shell .reaction-slot .agent-reaction>span{display:none}}
+.chat-jump-latest{position:relative;align-self:center;flex-shrink:0;margin:4px 0;z-index:9;border:1px solid var(--primary);border-radius:20px;background:var(--surface);box-shadow:0 5px 20px #0003;font-size:12px;white-space:nowrap}
+.chat-text{white-space:normal;font:400 16px/1.7 Nightshift Chat,var(--font-sans);overflow-wrap:anywhere;min-width:0}
+.chat-text>:first-child{margin-top:0}.chat-text>:last-child{margin-bottom:0}
+.chat-text p{margin:0 0 12px;white-space:pre-wrap}
+.chat-text strong{font-weight:800;color:var(--foreground)}.chat-text em{font-style:italic}
+.chat-text :is(ul,ol){margin:12px 0;padding-left:1.5em;list-style-position:outside}.chat-text ul{list-style-type:disc}.chat-text ol{list-style-type:decimal}.chat-text li{padding-left:3px;margin:5px 0}
+.chat-text :is(h1,h2,h3,h4,h5,h6){font:750 1.12em/1.35 Nightshift Chat,var(--font-sans);letter-spacing:-.02em;margin:20px 0 10px;text-transform:none}
+.chat-text blockquote{border-left:3px solid var(--primary);padding:4px 14px;margin:14px 0;color:var(--muted-foreground)}
+.chat-text code{font:13px/1.65 Consolas,monospace;background:color-mix(in srgb,var(--background) 65%,var(--surface));padding:2px 5px;border-radius:4px}
+.chat-text pre{overflow-x:auto;max-width:100%;padding:15px;border-radius:10px;margin:13px 0;background:var(--background);white-space:pre;tab-size:2}.chat-text pre code{background:none;padding:0;color:var(--foreground)}
+.chat-text a{color:var(--primary);text-decoration:underline;text-underline-offset:3px}.chat-text a:hover{color:var(--foreground)}
+.chat-table{overflow-x:auto;margin:14px 0}.chat-table table{border-collapse:collapse;min-width:100%;font-size:14px}.chat-table :is(td,th){border:1px solid var(--border);padding:8px 12px;text-align:left}.chat-text hr{border:0;border-top:1px solid var(--border);margin:18px 0}
+.headquarters-shell .team-message{font:400 16px/1.7 Nightshift Chat,var(--font-sans);padding:17px 20px;border-radius:5px 18px 18px 18px}
+.headquarters-shell .team-message.is-owner{border-radius:18px 5px 18px 18px}
+.headquarters-shell .team-pane .conversation-heading{position:static;padding:22px 32px 10px;flex-shrink:0}
+.headquarters-shell .team-participants{max-width:776px;width:calc(100% - 64px);margin-inline:auto;padding-block:10px}
+@media(max-width:1050px){.headquarters-shell .agent-tagline{display:none}.headquarters-shell .conversation-pane>.conversation-heading{right:24px}.headquarters-shell .conversation-column,.headquarters-shell .composer-wrap{padding-inline:24px}.headquarters-shell .agent-masthead{padding-left:24px}}
+@media(max-width:767px){.headquarters-shell .conversation-column,.headquarters-shell .composer-wrap{padding-inline:16px}.headquarters-shell .agent-masthead{min-height:86px;padding:18px 16px 12px}.headquarters-shell .agent-masthead h2{font-size:31px}.headquarters-shell .conversation-pane>.conversation-heading{top:24px;right:16px}.headquarters-shell .message-bubble{padding:14px 16px}.headquarters-shell .user-message{max-width:94%}.headquarters-shell .studio-content.view-desk>.agent-artwork{width:170px;right:-20px;top:0;bottom:auto;height:210px;opacity:.27}.headquarters-shell .team-pane .conversation-heading{padding:18px 16px 10px}.headquarters-shell .team-participants{width:calc(100% - 32px)}.headquarters-shell .team-pane .team-room-actions{gap:2px}.chat-text{font-size:15px}}
+:root[data-focus=on] .headquarters-shell .studio-content>.agent-artwork{display:none}
+.page-sweep-stage{position:absolute;inset:0;z-index:90;overflow:clip;pointer-events:none;border-radius:inherit}
+.page-sweep-stage .page-arrow-wipe{position:absolute;left:0;top:0;z-index:1;pointer-events:none}

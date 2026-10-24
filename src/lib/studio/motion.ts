@@ -30,42 +30,60 @@ export function revealSections(root: HTMLElement | null) {
 }
 
 export type PageOrigin = { x: number; y: number };
+export type SweepBounds = {left:number;top:number;width:number;height:number};
 let activeSweep: (() => void) | undefined;
 
-// The clicked menu item launches the arrow; a new navigation cancels the old one.
+export function sweepGeometry(bounds:SweepBounds,origin?:PageOrigin) {
+  const w=Math.max(1,bounds.width),h=Math.max(1,bounds.height);
+  const rawX=(origin?.x??bounds.left)-bounds.left,rawY=(origin?.y??bounds.top+h/2)-bounds.top;
+  const x=Math.max(0,Math.min(w,rawX)),y=Math.max(0,Math.min(h,rawY));
+  const edges=[{direction:'right',distance:x/w},{direction:'left',distance:(w-x)/w},{direction:'down',distance:y/h},{direction:'up',distance:(h-y)/h}];
+  const direction=edges.sort((a,b)=>a.distance-b.distance)[0].direction;
+  const vertical=direction==='down'||direction==='up';
+  const width=w*(vertical?1.5:2),height=h*(vertical?2:1.5);
+  const tipX=direction==='right'?width:direction==='left'?0:width/2;
+  const tipY=direction==='down'?height:direction==='up'?0:height/2;
+  const coverX=(w-width)/2,coverY=(h-height)/2;
+  const exitX=direction==='right'?w*1.1:direction==='left'?-width-w*.1:coverX;
+  const exitY=direction==='down'?h*1.1:direction==='up'?-height-h*.1:coverY;
+  const shapes={right:'polygon(0 0,88% 0,100% 50%,88% 100%,0 100%,12% 50%)',left:'polygon(100% 0,12% 0,0 50%,12% 100%,100% 100%,88% 50%)',down:'polygon(0 0,100% 0,100% 88%,50% 100%,0 88%,0 0)',up:'polygon(0 100%,100% 100%,100% 12%,50% 0,0 12%)'};
+  return {x,y,direction,width,height,tipX,tipY,clipPath:shapes[direction as keyof typeof shapes],
+    start:`translate(${x-tipX}px, ${y-tipY}px) scale(.035,.065)`,
+    cover:`translate(${coverX}px, ${coverY}px) scale(1)`,
+    exit:`translate(${exitX}px, ${exitY}px) scale(1)`};
+}
+
+// The nearest stage edge determines the travel direction; outer controls stay still.
 export function sweepPage(origin?: PageOrigin) {
   activeSweep?.();
-  if (!motionAllowed()) return;
-  const width = window.innerWidth * 1.3, height = window.innerHeight * 1.1;
-  const x = Math.max(0, Math.min(window.innerWidth, origin?.x ?? 0));
-  const y = Math.max(0, Math.min(window.innerHeight, origin?.y ?? window.innerHeight / 2));
-  const curtain = document.createElement('div');
-  curtain.className = 'page-arrow-wipe';
-  curtain.setAttribute('aria-hidden', 'true');
-  curtain.dataset.originX = String(x); curtain.dataset.originY = String(y);
-  Object.assign(curtain.style, { left: '0', top: '0', width: `${width}px`, height: `${height}px`, transformOrigin: '50% 50%' });
-  document.body.append(curtain);
-  const animation = curtain.animate([
-    { transform: `translate(${x - width / 2}px, ${y - height / 2}px) scale(.035,.075)`, opacity: .25 },
-    { transform: `translate(${x - width / 2 + 70}px, ${y - height / 2}px) scale(.14,.12)`, opacity: 1, offset: .15 },
-    { transform: 'translate(-12vw,-5vh) scale(1)', opacity: 1, offset: .43 },
-    { transform: 'translate(-12vw,-5vh) scale(1)', opacity: 1, offset: .53 },
-    { transform: 'translate(110vw,-5vh) scale(1)', opacity: 1 },
-  ], { duration: 650, easing: 'cubic-bezier(.65,0,.25,1)' });
-  const media = window.matchMedia('(prefers-reduced-motion: reduce)');
-  let cleaned = false;
-  const clean = () => {
-    if (cleaned) return;
-    cleaned = true;
-    animation.onfinish = null; animation.oncancel = null; animation.cancel(); curtain.remove();
-    observer.disconnect(); media.removeEventListener('change', stop);
-    if (activeSweep === clean) activeSweep = undefined;
+  const host=document.querySelector<HTMLElement>('.studio-content');
+  if (!host||!motionAllowed()) return;
+  const bounds=host.getBoundingClientRect(),g=sweepGeometry(bounds,origin);
+  const stage=document.createElement('div'),curtain=document.createElement('div');
+  stage.className='page-sweep-stage';stage.setAttribute('aria-hidden','true');
+  curtain.className='page-arrow-wipe';curtain.dataset.direction=g.direction;
+  curtain.dataset.originX=String(origin?.x??bounds.left);curtain.dataset.originY=String(origin?.y??bounds.top+bounds.height/2);
+  curtain.dataset.localOriginX=String(g.x);curtain.dataset.localOriginY=String(g.y);
+  Object.assign(curtain.style,{width:g.width+'px',height:g.height+'px',clipPath:g.clipPath,transformOrigin:`${g.tipX}px ${g.tipY}px`});
+  stage.append(curtain);host.append(stage);
+  const animation=curtain.animate([
+    {transform:g.start,opacity:.5},
+    {transform:g.cover,opacity:1,offset:.44},
+    {transform:g.cover,opacity:1,offset:.57},
+    {transform:g.exit,opacity:1},
+  ],{duration:590,easing:'cubic-bezier(.65,0,.25,1)'});
+  const media=window.matchMedia('(prefers-reduced-motion: reduce)');
+  let cleaned=false;
+  const clean=()=>{
+    if(cleaned)return;cleaned=true;
+    animation.onfinish=null;animation.oncancel=null;animation.cancel();stage.remove();
+    observer.disconnect();media.removeEventListener('change',stop);window.removeEventListener('resize',clean);
+    if(activeSweep===clean)activeSweep=undefined;
   };
-  const stop = () => { if (!motionAllowed()) clean(); };
-  const observer = new MutationObserver(stop);
-  observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-motion','data-focus'] });
-  media.addEventListener('change', stop);
-  animation.onfinish = clean; animation.oncancel = clean;
-  activeSweep = clean;
+  const stop=()=>{if(!motionAllowed())clean();};
+  const observer=new MutationObserver(stop);
+  observer.observe(document.documentElement,{attributes:true,attributeFilter:['data-motion','data-focus']});
+  media.addEventListener('change',stop);window.addEventListener('resize',clean);
+  animation.onfinish=clean;animation.oncancel=clean;activeSweep=clean;
   return clean;
 }
