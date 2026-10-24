@@ -34,7 +34,7 @@ Baseline verification executed: `npm test` — 68/68 pass. Baseline version/fram
 
 ## Current state and next action
 
-Current source: v0.14.1. Blue Hour/group conversations are installed and published in v0.14.0; automatic Nagi → Hana working drafts and source-provenance refinements are implemented and undergoing final packaging. Four newly authorized live replies completed in one room; the combined 16-call validation allowance is exhausted. Original next-phase work (automatic internal Nagi-to-Hana idea capture, new artwork and broader bridges) is still pending.
+Current source and installed app: v0.14.1, published privately and verified. Three additional interactive Reina menu studies are saved separately in designs/reina-menu-studies/index.html. Four newly authorized live replies completed in one room; the combined 16-call validation allowance is exhausted. Original next-phase work (automatic internal Nagi-to-Hana idea capture, new artwork and broader bridges) is still pending.
 
 ## Checkpoint — identity, durable engine and first Studio Room slice
 
@@ -142,3 +142,20 @@ Owner reported personality drift and insufficient Persona-style identity. Added 
 - Shared-only exports omit formerly private note versions and orphan history, while full owner backups keep all versions. Missing/foreign legacy handoff sources withhold derived results and snapshots; invalid/oversized source lists reject before storage. Memory preview now respects tracked withdrawal and accurately labels its limited preview scope.
 - Final suite: 137/137 tests; TypeScript passes. Fresh final package is building; no more application-source changes are planned before archive comparison and installed acceptance.
 - Last observed remaining allowance: 25% short window / 73% weekly. Finish the verified 0.14.1 checkpoint and preserve room above the original reserve rather than starting a large new phase. No additional live replies have been approved or used.
+
+
+## Final installed checkpoint — v0.14.1
+
+- Local installer exited 0. All 37 existing core records compare unchanged against the read-only 113-record baseline. Eight approved character assets match. All 86 installed desktop/built files match the tested source. Installed automatic handoff, group continuity, interruption, Enter/IME/physical motion and populated layout checks pass; no renderer errors.
+- GitHub Actions validation and Windows publication both succeeded at f05341e. Concurrent local uploads produced duplicate drafts; the published CI installer was downloaded, its SHA-256 checked, its archive extracted, and all 86 application files compared to source. Only desktop/runtime.cjs and the DM Sans license differ in line endings. Own duplicate drafts were removed only after matching local setup/blockmap hashes and confirming published replacements. Local publishing now needs a deliberate manual opt-in; normal pushes use the existing automatic workflow.
+- Owner approved two additional live replies. Exactly two actual turn/start requests completed in the installed app: Nagi captured Capture before classification; Hana received it, referred to the actual distinction, produced a one-step/one-check offer and asked before writing. Notebook remained empty. Both used actual discovered gpt-6.1-sol. Two earlier harness probes ended during connection setup before any workers/thread/turn were created; the waiting selector was corrected to ignore the live placeholder. No additional inference is authorized.
+- These two samples support the capture/delivery/consent path and limited conversational differentiation, not universal personality consistency. Ignored evidence: .test-data/handoff-live-latest.json. Total authorized actual validation turns across the implementation: 18.
+
+## Reina studies — owner-requested three directions
+
+- Saved review artifact: designs/reina-menu-studies/index.html, three PNG captures and references.html. Rationale: docs/REINA-THREE-MENU-STUDIES.md. Native HTML/CSS/SVG/Web Animations, approved portraits, no new dependencies or remote skill execution. Local interactive-explorations skill used; Motion and Barba primary MIT repositories and actual Persona menus researched as references.
+- Undertow: giant slanted pause-menu commands and clicked-origin full scene chevron. Signal: orbital menu and circular reveal. Fieldwork: horizontal editorial index and right-to-left leaf. Scripted, clearly labeled personal/group conversations, inline Hana consent/editable notebook, archive, project context, settings, keyboard and reduced motion.
+- Focused Electron checks pass for all three, including rapid changes/current-page cancellation, portraits, mentions/Enter, consent/editing, settings/Escape, 1040 width and reduced motion. Visual critique fixed title collisions, opaque portrait backgrounds and horizontal programmatic scrolling. Prototype project selection is visual context only; these studies do not connect to providers or real studio records.
+- Browser preview queued in the app. Recommendation: Undertow, with quiet reading surfaces; Signal is experimental, Fieldwork better for sustained writing. No production switch to these studies has been made.
+- Final observed allowance is 5% remaining, below the originally requested reserve; prior explicit override covered this redesign, but the planned buffer was missed. All ongoing model/installer/download jobs are finished. No background continuation scheduled.
+- Next concrete action after usage resets/owner resumes: review the three studies and port the selected menu choreography (default recommendation Undertow) in a small production increment with keyboard/viewport/motion regression checks. Keep existing engine/data/provider logic and canonical phase numbering. Broader bridges and new art remain pending.

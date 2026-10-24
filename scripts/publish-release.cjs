@@ -1,6 +1,7 @@
 // Publish packaged updates only; credentials stay in process memory.
 const fs=require('node:fs'),path=require('node:path');
 const {githubCredential}=require('../desktop/updates.cjs');
+if(process.env.GITHUB_ACTIONS!=='true'&&process.env.NIGHTSHIFT_MANUAL_RELEASE!=='yes'){console.error('GitHub Actions publishes updates after a source push. Avoid concurrent local uploads. A deliberate manual fallback requires NIGHTSHIFT_MANUAL_RELEASE=yes after confirming no automatic release job is running.');process.exit(1);}
 (async()=>{const token=process.env.GH_TOKEN||await githubCredential(),version=require('../package.json').version,base='https://api.github.com/repos/clyde-dsouza1/nightshift-studio',headers={Authorization:'Bearer '+token,Accept:'application/vnd.github+json','User-Agent':'Nightshift-release','X-GitHub-Api-Version':'2022-11-28'};
  async function api(url,options={}){const r=await fetch(url,{...options,headers:{...headers,...options.headers}});if(!r.ok)throw Error('GitHub release request failed: '+r.status);return r.json();}
  let release;const existing=await fetch(base+'/releases/tags/v'+version,{headers});if(existing.ok){release=await existing.json();if(!release.draft){console.log('Release already published: '+release.html_url);return;}}else if(existing.status!==404)throw Error('GitHub release lookup failed: '+existing.status);
