@@ -120,7 +120,7 @@ class Runtime extends CodexClient {
   try{if(agentId==='hana')return await this.hanaTurn(projectId,prompt);if(['mei','koharu','reina'].includes(agentId)){
     const inspect=prompt.match(/^\s*(?:\/blender\s+inspect|(?:please\s+)?inspect)\s+["']?(.+?\.blend)["']?\.?\s*$/i);
     const starter=/^\s*(?:\/blender\s+starter|(?:please\s+)?(?:create|make)(?:\s+me)?\s+(?:a\s+)?(?:blender\s+)?(?:starter\s+scene|supply\s+crate))\.?\s*$/i.test(prompt);
-    if(inspect||starter){this.emit('activity','Blender · '+(inspect?'inspecting scene':'creating starter scene'));const result=await this.blenderWork(projectId,inspect?'inspect':'create-starter',inspect?.[1]);return {status:'completed',model:'Blender · fixed scene tool',provenance:'tool',text:(inspect?'Scene inspection completed.':'Starter scene created.')+'\n\n'+result.artifacts.map(a=>a.label+': '+a.path).join('\n')+'\n\nThe files are in your Game library.'};}
+    if(inspect||starter){this.emit('activity','Blender · '+(inspect?'inspecting scene':'creating starter scene'));const result=await this.blenderWork(projectId,inspect?'inspect':'create-starter',inspect?.[1]);return {status:'completed',model:'Blender · fixed scene tool',provenance:'tool',text:(inspect?'Scene inspection completed.':'Starter scene created.')+'\n\n'+result.artifacts.map(a=>a.label+': '+a.path).join('\n')+'\n\nThe files are in your Project library.'};}
    }
    if(agentId==='reina')return await this.reinaTurn(projectId,prompt);
    if(mode==='implement'){if((this.settings().provider||'codex')!=='codex')throw Error('Choose Codex for local implementation.');const p=this.store.authorizedProject(projectId);const d=await this.dialog.showMessageBox(this.win,{type:'question',buttons:['Cancel','Run in this project'],defaultId:0,cancelId:0,title:'Authorize Aki’s task',message:'Allow Aki to work in '+p.name+'?',detail:'Folder: '+p.folderPath+'\n\nTask: '+prompt.slice(0,3000)});this.executionRoom?.approval(d.response===1);if(d.response!==1)throw Error('Implementation cancelled.');}
@@ -130,6 +130,11 @@ class Runtime extends CodexClient {
  async runImplementation(projectId,agentId,prompt,taskId,engine){
   if(this.busy)throw Error('A task is already running.');const room=new (require('./execution-room.cjs').ExecutionRoom)(this.store,engine,taskId,(...args)=>this.emit(...args));this.executionRoom=room;
   try{const result=await this.run(projectId,agentId,'implement',prompt);room.finish(result);return result;}catch(error){room.finish(null,error);throw error;}finally{this.executionRoom=null;}
+ }
+ async runGroup(projectId,roomId,text,taskId,engine){
+  if(this.busy)throw Error('A task is already running.');require('./group-chat.cjs').validateTurn(this.store,projectId,roomId,text);
+  this.busy=true;this.controller=new AbortController();const timer=setTimeout(()=>{void this.stop();},120000);
+  try{return await new (require('./group-chat.cjs').GroupChat)(this.store,engine,(...args)=>this.infer(...args),(...args)=>this.emit(...args)).run(projectId,roomId,text,taskId,this.controller.signal);}finally{clearTimeout(timer);this.busy=false;this.controller=null;}
  }
  async runStudio(projectId,prompt,taskId,engine){
   if(this.busy)throw Error('A task is already running.');if(typeof prompt!=='string'||!prompt.trim()||prompt.length>12000)throw Error('Use a studio task of 1–12,000 characters.');

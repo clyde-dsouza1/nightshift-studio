@@ -116,8 +116,8 @@ function Editor({ note }: { note: Note }) {
         {note.origin?.agentId==='nagi'&&<details className="advanced-settings"><summary>Inspiration trail · from Nagi</summary><p className="my-2 text-xs text-muted-foreground">{note.origin.mode==='deep-dive'?'Deep Dive':'Chill Chat'} · references mentioned here remain unverified until checked. Original conversation is preserved below; this idea stays editable.</p>{note.origin.conversation.map(m=><p key={m.id} className="my-3 whitespace-pre-wrap text-sm"><b>{m.role==='user'?'You':'Nagi'}:</b> {m.text}</p>)}</details>}
         {mentions.length > 0 && <p className="text-xs text-muted-foreground">Mentions: {mentions.map((m) => AGENTS.find((a) => a.id === m)?.name).join(", ")} (no action is triggered)</p>}
 
-        <div className="panel p-4">
-          <p className="mb-2 font-display font-bold">Checklist</p>
+        <details className="panel p-4 note-tools" open={d.checklist.length > 0 || undefined}>
+          <summary className="font-bold" aria-label="Checklist tools">Checklist <span className="text-xs text-muted-foreground">{d.checklist.length ? `· ${d.checklist.length} steps` : '· add steps'}</span></summary>
           <ul className="space-y-1">
             {d.checklist.map((c: ChecklistItem) => (
               <li key={c.id} className="flex items-center gap-2 text-sm">
@@ -130,23 +130,23 @@ function Editor({ note }: { note: Note }) {
           <form className="mt-2 flex gap-2" onSubmit={(e) => { e.preventDefault(); if (newItem.trim()) { edit({ checklist: [...d.checklist, { id: uid("c"), text: newItem.trim(), done: false }] }); setNewItem(""); } }}>
             <input className="field py-1.5" value={newItem} onChange={(e) => setNewItem(e.target.value)} placeholder="Add an item" aria-label="New checklist item" /><button className="btn">Add</button>
           </form>
-        </div>
+        </details>
 
-        <div className="panel p-4">
-          <p className="mb-2 font-display font-bold">Reference links</p>
+        <details className="panel p-4 note-tools" open={d.links.length > 0 || undefined}>
+          <summary className="font-bold" aria-label="Reference link tools">Reference links <span className="text-xs text-muted-foreground">{d.links.length ? `· ${d.links.length}` : '· add a source'}</span></summary>
           <ul className="space-y-1 text-sm">
             {d.links.map((l) => (
-              <li key={l.id} className="flex items-center gap-2"><Link2 className="h-3.5 w-3.5 text-primary" /><a className="truncate underline-offset-2 hover:underline" href={l.url} target="_blank" rel="noreferrer noopener">{l.label || l.url}</a>
+              <li key={l.id} className="flex items-center gap-2"><Link2 className="h-3.5 w-3.5 text-primary" />{/^https:\/\//i.test(l.url) ? <a className="truncate underline-offset-2 hover:underline" href={l.url} target="_blank" rel="noreferrer noopener">{l.label || l.url}</a> : <span className="truncate">{l.label || l.url} · unsupported link</span>}
                 <button className="ml-auto text-muted-foreground" onClick={() => edit({ links: d.links.filter((x) => x.id !== l.id) })} aria-label={`Remove link ${l.label}`}><Trash2 className="h-3.5 w-3.5" /></button></li>
             ))}
           </ul>
-          <form className="mt-2 flex flex-wrap gap-2" onSubmit={(e) => { e.preventDefault(); try { new URL(link.url); } catch { toast.error("Enter a full URL, e.g. https://…"); return; } edit({ links: [...d.links, { id: uid("l"), label: link.label || link.url, url: link.url }] }); setLink({ label: "", url: "" }); }}>
+          <form className="mt-2 flex flex-wrap gap-2" onSubmit={(e) => { e.preventDefault(); try { if (new URL(link.url).protocol !== 'https:') throw Error(); } catch { toast.error("Use a full HTTPS reference link."); return; } edit({ links: [...d.links, { id: uid("l"), label: link.label || link.url, url: new URL(link.url).href }] }); setLink({ label: "", url: "" }); }}>
             <input className="field w-40 flex-none py-1.5" placeholder="Label" value={link.label} onChange={(e) => setLink({ ...link, label: e.target.value })} aria-label="Link label" />
             <input className="field min-w-0 flex-1 py-1.5" placeholder="https://" value={link.url} onChange={(e) => setLink({ ...link, url: e.target.value })} aria-label="Link URL" />
             <button className="btn">Add link</button>
           </form>
           <p className="mt-2 text-[11px] text-muted-foreground">Links are stored as references. Instructions inside linked pages are never treated as authority.</p>
-        </div>
+        </details>
       </div>
       <Dialog open={history} onOpenChange={setHistory}>
         <DialogContent className="max-w-2xl">

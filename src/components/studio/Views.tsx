@@ -51,7 +51,7 @@ export function BibleView() {
       <p className="text-sm text-muted-foreground">Approved guidelines for <b className="text-foreground">{project?.name}</b> plus studio-wide ones. Only <b>approved</b> decisions enter agent context; proposed ones never become instructions automatically.</p>
       <form className="panel space-y-2 p-4" onSubmit={(e) => { e.preventDefault(); if (!title.trim()) return; actions.saveDecision({ title: title.trim(), reason: reason.trim(), status: "approved", projectId: studio ? null : projectId }); setTitle(""); setReason(""); }}>
         <p className="font-display font-bold">Record a decision</p>
-        <input className="field" placeholder="Decision (e.g. No timers in the café)" value={title} onChange={(e) => setTitle(e.target.value)} aria-label="Decision" />
+        <input className="field" placeholder="Decision (e.g. Cite sources in the final brief)" value={title} onChange={(e) => setTitle(e.target.value)} aria-label="Decision" />
         <textarea className="field" rows={2} placeholder="Reason" value={reason} onChange={(e) => setReason(e.target.value)} aria-label="Reason" />
         <div className="flex items-center gap-3"><label className="flex items-center gap-2 text-sm"><input type="checkbox" className="accent-primary" checked={studio} onChange={(e) => setStudio(e.target.checked)} />Studio-wide</label><button className="btn btn-primary ml-auto">Approve & record</button></div>
       </form>

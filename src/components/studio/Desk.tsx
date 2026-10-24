@@ -1,3 +1,4 @@
+import { composerKeyDown } from "@/lib/studio/composer";
 import WORKFLOWS from '../../../desktop/workflows.json';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Send, Square, CheckCircle2, Clock, ChevronDown, MoreHorizontal, Users, ArrowUpRight } from "lucide-react";
@@ -64,10 +65,10 @@ export function Desk({ rightOpen }: { rightOpen: boolean }) {
         </div>
       </div>
       <form className="composer-wrap" onSubmit={(event) => { event.preventDefault(); send(); }}>
-        <div className="composer"><textarea aria-label={`Message ${agent.name}`} rows={2} value={text} onChange={(e) => setText(e.target.value)} placeholder={`Write to ${agent.name}…`} onKeyDown={(event) => { if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) { event.preventDefault(); send(); } }} />
+        <div className="composer"><textarea aria-label={`Message ${agent.name}`} rows={2} value={text} onChange={(e) => setText(e.target.value)} placeholder={`Write to ${agent.name}…`} onKeyDown={(event) => composerKeyDown(event, send)} />
           <div className="composer-footer"><div className="flex items-center gap-1.5">{agentId === "aki" && <select aria-label="Mode" className="mode-select" value={mode} disabled={busy} onChange={(e) => setMode(e.target.value as "discuss" | "implement")}><option value="discuss">Discuss</option><option value="implement">Implement</option></select>}
             <details ref={composeMenu} className="popover-menu"><summary className="icon-button" aria-label="Conversation actions" title="Conversation actions"><MoreHorizontal className="h-4 w-4" /></summary><div className="menu-surface left-0 w-[240px]"><button type="button" disabled={busy || !text.trim()} onClick={team}><Users className="h-4 w-4" />Bring this to the team</button><p className="menu-note">Aki leads a short specialist discussion in the Team room.</p></div></details>
-          </div><span className="composer-hint">Ctrl + Enter</span><button className="send-button" disabled={!text.trim() || busy} aria-label="Send message"><Send className="h-4 w-4" /></button></div>
+          </div><span className="composer-hint">Enter to send · Shift + Enter for a new line</span><button className="send-button" disabled={!text.trim() || busy} aria-label="Send message"><Send className="h-4 w-4" /></button></div>
         </div>
         <p className="composer-footnote">{project?.name} · A little room for the next good idea.</p>
         {mode === "implement" && agentId === "aki" && <p className="mt-2 text-center text-xs text-peach">Aki can change the selected project. You'll confirm before the task starts.</p>}

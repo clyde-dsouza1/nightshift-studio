@@ -29,27 +29,43 @@ export function revealSections(root: HTMLElement | null) {
   return () => { observer.disconnect(); animations.forEach(animation => animation.cancel()); };
 }
 
-// One opaque arrow covers the viewport; cleanup makes rapid navigation interruptible.
-export function sweepPage() {
+export type PageOrigin = { x: number; y: number };
+let activeSweep: (() => void) | undefined;
+
+// The clicked menu item launches the arrow; a new navigation cancels the old one.
+export function sweepPage(origin?: PageOrigin) {
+  activeSweep?.();
   if (!motionAllowed()) return;
+  const width = window.innerWidth * 1.3, height = window.innerHeight * 1.1;
+  const x = Math.max(0, Math.min(window.innerWidth, origin?.x ?? 0));
+  const y = Math.max(0, Math.min(window.innerHeight, origin?.y ?? window.innerHeight / 2));
   const curtain = document.createElement('div');
   curtain.className = 'page-arrow-wipe';
   curtain.setAttribute('aria-hidden', 'true');
+  curtain.dataset.originX = String(x); curtain.dataset.originY = String(y);
+  Object.assign(curtain.style, { left: '0', top: '0', width: `${width}px`, height: `${height}px`, transformOrigin: '50% 50%' });
   document.body.append(curtain);
   const animation = curtain.animate([
-    { transform: 'translateX(-110%)' },
-    { transform: 'translateX(-4%)', offset: .44 },
-    { transform: 'translateX(-4%)', offset: .54 },
-    { transform: 'translateX(110%)' },
-  ], { duration: 620, easing: 'cubic-bezier(.65,0,.25,1)' });
-  const remove = () => { animation.cancel(); curtain.remove(); };
-  animation.onfinish = remove;
+    { transform: `translate(${x - width / 2}px, ${y - height / 2}px) scale(.035,.075)`, opacity: .25 },
+    { transform: `translate(${x - width / 2 + 70}px, ${y - height / 2}px) scale(.14,.12)`, opacity: 1, offset: .15 },
+    { transform: 'translate(-12vw,-5vh) scale(1)', opacity: 1, offset: .43 },
+    { transform: 'translate(-12vw,-5vh) scale(1)', opacity: 1, offset: .53 },
+    { transform: 'translate(110vw,-5vh) scale(1)', opacity: 1 },
+  ], { duration: 650, easing: 'cubic-bezier(.65,0,.25,1)' });
   const media = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const stop = () => { if (!motionAllowed()) remove(); };
-  media.addEventListener('change', stop);
+  let cleaned = false;
+  const clean = () => {
+    if (cleaned) return;
+    cleaned = true;
+    animation.onfinish = null; animation.oncancel = null; animation.cancel(); curtain.remove();
+    observer.disconnect(); media.removeEventListener('change', stop);
+    if (activeSweep === clean) activeSweep = undefined;
+  };
+  const stop = () => { if (!motionAllowed()) clean(); };
   const observer = new MutationObserver(stop);
   observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-motion','data-focus'] });
-  const clean = () => { remove(); observer.disconnect(); media.removeEventListener('change', stop); };
-  animation.onfinish = clean;
+  media.addEventListener('change', stop);
+  animation.onfinish = clean; animation.oncancel = clean;
+  activeSweep = clean;
   return clean;
 }

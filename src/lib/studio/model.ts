@@ -246,7 +246,7 @@ export interface Settings {
   rightPanelOpen: boolean;
   seeded: boolean;
   uiVersion?: number;
-  theme?: "sketchbook" | "lavender" | "ink" | "forest" | "rosewood" | "amber";
+  theme?: "reload" | "sketchbook" | "lavender" | "ink" | "forest" | "rosewood" | "amber";
   reducedMotion?: boolean;
   selectedAgentId?: string;
   artOverrides?: Record<string, string>;
@@ -260,8 +260,10 @@ export interface Settings {
 }
 
 export interface TeamRoom {
+  typingAgentId?: string;
+  pendingOwnerMessageIds?: string[];
   taskId?: string;
-  kind?: 'studio-work'|'implementation';
+  kind?: 'studio-work'|'implementation'|'group-chat';
   artifactIds?: string[];
   turnsUsed?: number;
   id: ID;
@@ -275,6 +277,9 @@ export interface TeamRoom {
 }
 
 export interface TeamMessage {
+  replyRecipients?: string[];
+  repliedBy?: string[];
+  sourceNoteIds?: string[];
   taskId?: string;
   specialistId?: string;
   artifactId?: string;
@@ -585,7 +590,7 @@ export function stripPrivate(s: Snapshot): Snapshot {
     tasks: s.tasks.map(task => ({...task,result:restricted.has(task.id)?undefined:task.result,sourceNoteIds:task.sourceNoteIds?.filter(id=>!priv.has(id)),artifacts:undefined,evidence:restricted.has(task.id)?[]:task.evidence?.filter(e=>e.source==='owner'),handoffs:restricted.has(task.id)?[]:task.handoffs?.map(h=>({...h,artifactIds:[]})),context:task.schemaVersion===1?{project:{id:task.projectId}}:undefined,handoff:task.handoff && !priv.has(task.handoff.originalNote.id) ? task.handoff : undefined})),
     events: s.events.map(e=>e.taskId?{...e,provenance:'import',detail:undefined}:e),
     teamRooms:s.teamRooms.filter(r=>!r.taskId||!restricted.has(r.taskId)).map(r=>({...r,artifactIds:undefined})),
-    teamMessages:s.teamMessages.filter(m=>!m.taskId||!restricted.has(m.taskId)).map(m=>({...m,artifactId:undefined})),
+    teamMessages:s.teamMessages.filter(m=>(!m.taskId||!restricted.has(m.taskId))&&!(m.sourceNoteIds??[]).some(id=>!s.notes.some(n=>n.id===id&&n.audience==='shared'&&!n.archived&&(n.scope==='studio'||n.projectId===m.projectId)))).map(m=>({...m,artifactId:undefined,sourceNoteIds:undefined})),
   };
 }
 

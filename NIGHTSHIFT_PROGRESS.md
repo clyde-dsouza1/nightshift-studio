@@ -6,8 +6,8 @@ Updated: 2026-10-24. Source of truth: [Master handoff 2026-10-24](docs/MASTER-HA
 
 - Work in this existing Electron app; no replacement project or database framework.
 - Preserve local data, private notes, credentials, native approvals, and the working Codex repair.
-- Keep at least 15% usage available; start wrapping up near 20% remaining. No execution after this session ends and no recurring automation.
-- Owner authorized at most 12 bounded live Codex turns for this run. Offline tests make no inference calls. Record each live turn used. No additional paid service spending is authorized.
+- Original reserve: keep at least 15% available and wrap near 20%. Owner explicitly overrode that reserve for this redesign at 12% remaining; the allowance subsequently reset. No execution after this session ends and no recurring automation.
+- Original 12 bounded live Codex turns are completed. The owner later authorized four additional live group replies; those four are also completed. No further live inference is authorized. Offline checks make no inference calls. No additional paid service spending is authorized.
 - Git checkpoints per verified increment. Do not include credentials, user data or ignored test fixtures.
 
 ## Phase 0 — grounded audit (complete)
@@ -34,7 +34,7 @@ Baseline verification executed: `npm test` — 68/68 pass. Baseline version/fram
 
 ## Current state and next action
 
-Core pipeline implemented and live-checked; v0.13.0 published to the private repository and installed successfully. All twelve authorized live attempts are consumed. Release/install verification passed within the usage reserve. Next development action after this run: automatic internal Nagi-to-Hana idea capture with consent and privacy tests; currently the handoff uses manual buttons.
+Current source: v0.14.0, Blue Hour redesign and persistent group conversation implemented. Source verification is complete; fresh packaging/install verification is underway. Four newly authorized live replies completed in one room; the combined 16-call validation allowance is exhausted. Original next-phase work (automatic internal Nagi-to-Hana idea capture, new artwork and broader bridges) is still pending.
 
 ## Checkpoint — identity, durable engine and first Studio Room slice
 
@@ -91,3 +91,22 @@ Next concrete action: complete v0.13.0 package/installed preservation checks and
 Owner reported personality drift and insufficient Persona-style identity. Added final per-character response-delivery instructions after task/schema instructions for all providers; no output rewriting or extra inference. This is an unproven prompt refinement, not a demonstrated personality fix. Reina implemented a stronger angular italic menu and layered full-viewport left-to-right arrow transition. 103 tests, TypeScript, build and gesture smoke pass; actual arrow attach/cleanup/reduced-motion check passes. Screenshot inspected. No additional live calls; usage reserve requires stopping after release finalization.
 
 0.13.1 release finalization: installed silently (exit 0), 37 existing core records preserved, approved artwork matches, zero renderer errors; private release published. Latest usage reading was 13% remaining, below requested 15% reserve. Development stopped; do not claim prompt refinement solves voice drift without future live evaluation.
+
+## Redesign checkpoint — v0.14.0
+
+- User rejected iterative notebook styling and requested Persona 3 Reload reference-led redesign, Enter sending, clicked-tab-origin arrows and actual group chat. Source refactor stays in the real desktop app.
+- Enter sends once; Shift+Enter inserts newline. IME candidates and repeated held Enter never submit. Macro-navigation and Settings categories launch an interruptible arrow from their actual clicked control; focus/reduced-motion cancels it. A rendered geometry test caught a missing fixed-position rule after stylesheet replacement; it is fixed, and physical origin plus full viewport coverage now pass with inspected captures.
+- Blue Hour replaces the paper/lavender default. Settings uses a category rail and detail sheet; notes use an inventory/editor composition; library uses file rows. Existing alternate themes and approved artwork remain. Empty notebook checklist/reference tools collapse until used; unsupported reference schemes render as text. New installations seed a general-purpose sample, while existing projects/notes keep their content.
+- Studio Room now defaults to persistent group conversation. Direct mentions choose real speakers, preceding messages feed actual peers, and no planner/handoff/wrap-up is compulsory. /task retains the bounded specialist-deliverable pipeline. Actual replies stream under the correct speaker; drafts, history, interruption, stop and restart are preserved. Reading older messages is not forcibly scrolled to the bottom.
+- At most four actual replies per owner turn, including newly addressed updates arriving mid-turn. Late/unanswered updates stay explicitly pending with an optional prepared follow-up. A stored message is marked replied only when present in that participant prompt. Private/missing/foreign source notes are excluded before/after inference and in public exports.
+- Four additional live Codex replies completed: Nagi + Reina, then Hana, then Aki, all gpt-6.1-sol in the same room. Peers referred to actual earlier messages, no Aki opening/wrap-up, no files/tools/notes written. Limited qualitative evidence of conversational differentiation, not proof of universal voice consistency. Fixture outputs are ignored .test-data/group-live-latest.json. No more live calls authorized.
+- 117 unit tests pass; TypeScript/build pass. Interaction geometry/IME/cleanup, direct group/stream/reload, late pending update, populated editor/library/settings at 1480 and 1040, desktop and gesture checks pass offline. Packaged and installed final repeat follows.
+- Reference review now covers representative states from all nine main pause-menu families, plus Config, map and compendium. It does not claim every nested screen or motion timing was exhaustively inspected. See docs/RELOAD-DIRECTION.md for primary interviews, actual capture URLs and timestamps.
+
+
+## Resume checkpoint — 2026-10-24
+
+- Resumed at owner request. The remaining two-room UI failure was a harness condition: it expected an empty composer to enable Send. Replaced that wait with the completed-turn button state. The actual two-room history/follow-up/restart scenario passes; no production workaround was needed.
+- Repeated 117/117 unit tests, TypeScript and production build; all pass. Current group interaction, pending interruption/restart, physical arrow/IME/reduced-motion and populated notebook/library/settings layout checks pass offline. No additional live inference.
+- Real installed studio inspected read-only: 113 records and no running/queued/waiting-approval tasks, reviews or rooms. A fresh installer is being built from the corrected current source; earlier 0.14.0 artifacts were stale and will not be shipped.
+- Next action: compare packaged archive with current source, preserve real-data baseline, install/update, verify installed records and changed flows, then publish a private release and continue the next scoped milestone.

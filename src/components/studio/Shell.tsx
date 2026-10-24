@@ -90,13 +90,21 @@ export function Shell() {
   const [view, setView] = useState<View>("desk");
   const viewRef = useRef<HTMLDivElement>(null);
   const firstPage = useRef(true);
+  const navigationOrigin = useRef<{x:number;y:number;at:number} | undefined>(undefined);
+  const rememberNavigationOrigin = (target: EventTarget | null) => {
+    const control = target instanceof Element ? target.closest('button, summary, a, select') : null;
+    if (!control) return;
+    const rect = control.getBoundingClientRect();
+    navigationOrigin.current = {x:rect.left + rect.width / 2,y:rect.top + rect.height / 2,at:Date.now()};
+  };
   useEffect(() => {
+    if(!ready)return;
     const cancel = view !== "desk" ? turnPage(viewRef.current) : undefined;
-    const stopSweep = firstPage.current ? undefined : sweepPage();
+    const stopSweep = firstPage.current ? undefined : sweepPage(navigationOrigin.current && Date.now()-navigationOrigin.current.at < 1000 ? navigationOrigin.current : undefined);
     firstPage.current = false;
     const stopReveal = revealSections(viewRef.current);
     return () => { cancel?.(); stopSweep?.(); stopReveal(); };
-  }, [view, projectId]);
+  }, [view, projectId, settings.selectedAgentId, ready]);
   useEffect(() => {
     const outside = (event: PointerEvent) => document.querySelectorAll<HTMLDetailsElement>('details.popover-menu[open]').forEach(menu => { if (!menu.contains(event.target as Node)) menu.open = false; });
     const escape = (event: KeyboardEvent) => { if (event.key === 'Escape') document.querySelectorAll<HTMLDetailsElement>('details.popover-menu[open]').forEach(menu => { menu.open = false; }); };
@@ -129,7 +137,7 @@ export function Shell() {
     <details className="sidebar-more" open={MORE.some((item) => item.id === view) || undefined}><summary className="nav-item"><MoreHorizontal className="h-[18px] w-[18px]" />More<ChevronDown className="ml-auto h-3.5 w-3.5" /></summary><div className="mt-1 space-y-1">{MORE.map((item) => <button key={item.id} className={`nav-item ${view === item.id ? "is-selected" : ""}`} aria-current={view === item.id ? "page" : undefined} onClick={() => go(item.id)}><NavInk /><item.icon className="h-4 w-4" />{item.label}{item.id === "inbox" && inboxCount > 0 && <span className="count-badge ml-auto">{inboxCount}</span>}</button>)}<button className="nav-item" onClick={() => setRosterOpen(true)}><Users className="h-4 w-4" />Meet the studio</button></div></details>
     <div className="mt-auto space-y-3 pt-6"><button aria-label="Settings & status" className={`nav-item ${view === "settings" ? "is-selected" : ""}`} onClick={() => go("settings")} aria-current={view === "settings" ? "page" : undefined}><NavInk /><Cog className="h-[18px] w-[18px]" />Settings</button><div className="px-3"><SaveBadge /></div></div>
   </nav>;
-  return <div className={`studio-shell headquarters-shell ${rightOpen && view === "desk" ? "has-inspector" : ""}`}>
+  return <div onClickCapture={event=>rememberNavigationOrigin(event.target)} onKeyDownCapture={event=>{if(event.key==='Enter'||event.key===' ')rememberNavigationOrigin(event.target);}} className={`studio-shell headquarters-shell ${rightOpen && view === "desk" ? "has-inspector" : ""}`}>
     <aside className="studio-sidebar hidden md:block">{sidebar}</aside>
     {navOpen && <div className="fixed inset-0 z-40 md:hidden" role="dialog" aria-label="Studio navigation" aria-modal="true" onKeyDown={(e) => e.key === "Escape" && setNavOpen(false)}><button className="absolute inset-0 bg-background/80" aria-label="Close menu" onClick={() => setNavOpen(false)} /><aside className="studio-sidebar relative h-full">{sidebar}</aside></div>}
     <div className="studio-main">

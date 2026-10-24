@@ -30,26 +30,26 @@ import { createIndexedDbAdapter, createMemoryAdapter, type StorageAdapter } from
 
 export type SaveState = "idle" | "saving" | "saved" | "failed";
 
-const defaultSettings = (): Settings => ({ id: "settings", lastProjectId: null, hideArtwork: false, rightPanelOpen: false, seeded: false, uiVersion: 2, theme: "lavender", selectedAgentId: "aki", provider: "codex", autoRoute: false, panelDocked: true, updatedAt: Date.now() });
+const defaultSettings = (): Settings => ({ id: "settings", lastProjectId: null, hideArtwork: false, rightPanelOpen: false, seeded: false, uiVersion: 3, theme: "reload", selectedAgentId: "aki", provider: "codex", autoRoute: false, panelDocked: true, updatedAt: Date.now() });
 
 export function seedSample(now = Date.now()): Partial<Snapshot> {
   const pid = "proj_sample_lantern";
   const n1: Note = {
-    id: "note_sample_shared", title: "Sample: rainy-night café loop", body: "Players run a tiny café that only opens when it rains. Each night a regular brings a story and an ingredient. Should the café upgrade between nights or only within a season?\n\nDone when: one full night is playable start to finish.",
-    checklist: [{ id: "c1", text: "Sketch the nightly loop", done: true }, { id: "c2", text: "List five regulars", done: false }],
+    id: "note_sample_shared", title: "Sample: a research workspace", body: "Collect research, compare ideas and publish one useful brief. Keep observations separate from assumptions.\n\nDone when: the brief has clear evidence, open questions and an editable next step.",
+    checklist: [{ id: "c1", text: "Define the question", done: true }, { id: "c2", text: "Compare three useful sources", done: false }],
     audience: "shared", scope: "project", projectId: pid, lifecycle: "shared-suggestion", pinned: true, archived: false,
-    links: [{ id: "l1", label: "Mood reference (example)", url: "https://en.wikipedia.org/wiki/Cozy_game" }], version: 1, everShared: true, sample: true, createdAt: now, updatedAt: now,
+    links: [], version: 1, everShared: true, sample: true, createdAt: now, updatedAt: now,
   };
   const n2: Note = {
     id: "note_sample_private", title: "Sample: private scribbles", body: "Private notes stay with you. Agents never read this unless you change it to Shared.",
     checklist: [], audience: "private", scope: "project", projectId: pid, lifecycle: "draft", pinned: false, archived: false, links: [], version: 1, everShared: false, sample: true, createdAt: now, updatedAt: now,
   };
   const n3: Note = {
-    id: "note_sample_studio", title: "Sample: studio tone", body: "Across all our games: gentle, warm, never punishing. Short sessions are welcome.",
+    id: "note_sample_studio", title: "Sample: studio tone", body: "Across our projects: make the purpose clear, show evidence, respect the reader's time, and leave room for original ideas.",
     checklist: [], audience: "shared", scope: "studio", projectId: null, lifecycle: "approved-direction", pinned: false, archived: false, links: [], version: 1, everShared: true, sample: true, createdAt: now, updatedAt: now,
   };
-  const project: Project = { id: pid, name: "Sample: Lantern Café", projectType:"game", folderPath: "", status: "active", currentGoal: "Prototype one playable rainy night.", blockers: "Sample project — choose a real folder with Browse before using Aki.", sample: true, createdAt: now, updatedAt: now };
-  const decision: Decision = { id: "dec_sample_1", projectId: pid, title: "Sample: no fail states in the café", reason: "Matches the studio tone note — cozy, never punishing.", status: "approved", sourceNoteId: n3.id, sourceVersion: 1, createdAt: now, updatedAt: now };
+  const project: Project = { id: pid, name: "Sample: Open Studio", projectType:"general", folderPath: "", status: "active", currentGoal: "Turn one question into a useful, source-linked brief.", blockers: "Sample project — choose a real folder with Browse before using project tools.", sample: true, createdAt: now, updatedAt: now };
+  const decision: Decision = { id: "dec_sample_1", projectId: pid, title: "Sample: separate evidence from assumptions", reason: "Supports the studio preference for clarity and useful evidence.", status: "approved", sourceNoteId: n3.id, sourceVersion: 1, createdAt: now, updatedAt: now };
   return {
     projects: [project],
     notes: [n1, n2, n3],
@@ -70,11 +70,13 @@ function useStudioState(adapterFactory: () => StorageAdapter) {
   const [workingAgentId, setWorkingAgentId] = useState<string | null>(null);
   const [runtimeText, setRuntimeText] = useState('');
   const [runtimeActivity, setRuntimeActivity] = useState('');
+  const [runtimeSpeakerId,setRuntimeSpeakerId]=useState<string|null>(null);
   const [failed, setFailed] = useState<{ store: StoreName; rec: { id: string } }[]>([]);
   const pending = useRef(0);
   const adapter = useRef<StorageAdapter | null>(null);
   const reviewTimers = useRef(new Map<ID, ReturnType<typeof setTimeout>>());
   useEffect(() => window.nightshift.onRuntime(event => {
+    if(event.type==='group-speaker'){setRuntimeText('');setRuntimeSpeakerId(event.text??null);}
     if(event.type==='delta') setRuntimeText(t=>t+(event.text??''));
     if(event.type==='activity') setRuntimeActivity(event.text??'Working…');
     if(event.type==='team-updated' || event.type==='assets-updated' || event.type==='review-updated' || event.type==='tasks-updated' || event.type==='notebook-updated' || event.type==='research-updated' || event.type==='artbook-updated') {
@@ -135,8 +137,8 @@ function useStudioState(adapterFactory: () => StorageAdapter) {
         commit(loaded);
         for (const p of AGENTS) if (!loaded.profiles.some((x) => x.id === p.id)) upsert("profiles", p);
         let settings = loaded.settings[0] ?? defaultSettings();
-        if ((settings.uiVersion ?? 0) < 2) {
-          settings = { ...defaultSettings(), ...settings, uiVersion: 2, rightPanelOpen: false, theme: "lavender", selectedAgentId: "aki", updatedAt: Date.now() };
+        if ((settings.uiVersion ?? 0) < 3) {
+          settings = { ...defaultSettings(), ...settings, uiVersion: 3, theme: "reload", updatedAt: Date.now() };
           upsert("settings", settings);
         }
         if (!settings.seeded) {
@@ -195,6 +197,12 @@ function useStudioState(adapterFactory: () => StorageAdapter) {
         commit({ ...ref.current, teamRooms: loaded.teamRooms, teamMessages: loaded.teamMessages,tasks:loaded.tasks,events:loaded.events });
         setBusy(false); setWorkingAgentId(null); setRuntimeText(""); setRuntimeActivity("");
       }
+    },
+    async sendGroup(roomId:string|null,text:string) {
+      if(!projectId||busy||!text.trim())return;
+      setBusy(true);setWorkingAgentId('team');setRuntimeSpeakerId(null);setRuntimeActivity('The room is reading your message…');
+      try{return await window.nightshift.groupChat(projectId,roomId,text);}
+      finally{const loaded=await window.nightshift.load() as Snapshot;commit({...ref.current,teamRooms:loaded.teamRooms,teamMessages:loaded.teamMessages,tasks:loaded.tasks,events:loaded.events});setBusy(false);setWorkingAgentId(null);setRuntimeText('');setRuntimeActivity('');setRuntimeSpeakerId(null);}
     },
     async commentInRoom(roomId:string,text:string){if(projectId)await window.nightshift.roomComment(projectId,roomId,text);},
     retryFailed: async () => {
@@ -433,7 +441,7 @@ function useStudioState(adapterFactory: () => StorageAdapter) {
     },
   };
 
-  return { snap, ready, loadError, save, failed, settings, project, projectId, actions, adapterInfo: adapter.current, busy, workingAgentId, runtimeText, runtimeActivity };
+  return { snap, ready, loadError, save, failed, settings, project, projectId, actions, adapterInfo: adapter.current, busy, workingAgentId, runtimeText, runtimeActivity,runtimeSpeakerId };
 }
 
 type Studio = ReturnType<typeof useStudioState>;

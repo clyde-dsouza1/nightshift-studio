@@ -4,6 +4,7 @@ type StudioIntegrations = {blender:{available:boolean;path?:string;version?:stri
 interface Window {nightshift:{
  usageStatus():Promise<import('./components/studio/UsageBadge').UsageSnapshot>;
  routingStatus():Promise<{available:boolean;error:string|null;catalogs:{provider:string;observedAt:number;stale:boolean;models:{id:string;name:string;access:string}[]}[];performance:{provider:string;model:string;attempts:number;successes:number;failures:number;averageDurationMs:number|null;lastOutcomes:{cost:{amount:number;currency:string}|null}[]}[];tasks:Record<string,{calls:number;limit:number}>}>;
+ groupChat(projectId:string,roomId:string|null,text:string):Promise<{status:string;text:string;roomId:string;taskId?:string}>;
  studioWork(projectId:string,prompt:string):Promise<{status:string;text:string;model?:string;taskId:string;roomId:string;artifactIds?:string[]}>;
  roomComment(projectId:string,roomId:string,text:string):Promise<void>;
  readArtifact(taskId:string,artifactId:string):Promise<{artifact:NonNullable<import('./lib/studio/model').Task['artifacts']>[number];text:string;observation:{status:string;sha256:string;checkedAt:number;limitations:string}}>;

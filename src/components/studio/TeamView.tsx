@@ -1,43 +1,47 @@
-import { useEffect, useRef, useState } from "react";
-import { Users, Send, Square, ArrowRight, ChevronDown, CheckCircle2, AlertCircle } from "lucide-react";
-import { toast } from "sonner";
-import { useStudio } from "@/lib/studio/store";
-import {ArtifactViewer} from './ArtifactViewer';
-import { AGENTS } from "@/lib/studio/model";
-
-export function TeamView() {
-  const { snap, projectId, actions, busy, runtimeActivity } = useStudio();
-  const [roomId, setRoomId] = useState<string | null>(null);
-  const [drafts, setDrafts] = useState<Record<string, string>>({});
-  const endRef = useRef<HTMLDivElement>(null);
-  const menuRef = useRef<HTMLDetailsElement>(null);
-  const rooms = snap.teamRooms.filter((room) => room.projectId === projectId).sort((a, b) => b.createdAt - a.createdAt);
-  const room = rooms.find((entry) => entry.id === roomId) ?? rooms[0];
-  const messages = snap.teamMessages.filter((message) => message.roomId === room?.id).sort((a, b) => a.createdAt - b.createdAt);
-  const draftKey = `nightshift.team-draft.${projectId}`;
-  const text = drafts[draftKey] ?? localStorage.getItem(draftKey) ?? "";
-  const setText = (value: string) => { localStorage.setItem(draftKey, value); setDrafts((old) => ({ ...old, [draftKey]: value })); };
-  const start = () => {
-    if (!text.trim()) return;
-    if(room?.kind==='studio-work'&&room.status==='running'){const update=text.trim();setText("");void actions.commentInRoom(room.id,update).catch(e=>toast.error(e.message));return;}
-    if(busy)return;
-    const brief = text.trim(); setText(""); setRoomId(null);
-    void actions.startTeam(brief).catch((error) => toast.error(String(error.message)));
-  };
-  useEffect(() => { endRef.current?.scrollIntoView({ block: "end" }); }, [messages.length, room?.status]);
-  return <section className="conversation-pane team-pane">
-    <div className="conversation-heading"><div className="flex items-center gap-3"><span className="agent-initial"><Users className="h-5 w-5" /></span><div><p className="font-display text-lg font-bold">Studio Room</p><p className="text-xs text-muted-foreground">Aki keeps the conversation moving.</p></div></div>
-      {rooms.length > 0 && <details ref={menuRef} className="popover-menu ml-auto"><summary className="btn btn-ghost text-xs" aria-label="Choose team conversation">Past conversations<ChevronDown className="h-3.5 w-3.5" /></summary><div className="menu-surface right-0 max-h-[50vh] w-[290px] overflow-y-auto">{rooms.map((entry) => <button key={entry.id} className={entry.id === room?.id ? "bg-selected" : ""} onClick={() => { setRoomId(entry.id); if (menuRef.current) menuRef.current.open = false; }}><span className="min-w-0 text-left"><span className="block truncate font-bold">{entry.title}</span><span className="text-[11px] text-muted-foreground">{new Date(entry.createdAt).toLocaleDateString()} · {entry.status}</span></span></button>)}</div></details>}
-    </div>
-    <div className="message-scroll" aria-live="polite"><div className="conversation-column">
-      {room&&messages.some(m=>m.kind==='handoff')&&<details className="panel mb-4 p-4"><summary className="cursor-pointer text-sm font-bold">How this task moved · {room.status}</summary><ol className="mt-4 space-y-3">{messages.filter(m=>m.kind==='handoff'||m.kind==='summary').map(m=><li key={m.id} className="text-sm"><span className="flex items-center gap-2 font-bold text-primary">{AGENTS.find(a=>a.id===m.agentId)?.name??'Studio'}<ArrowRight className="handoff-ink h-4 w-4"/>{m.kind==='summary'?'You':AGENTS.find(a=>a.id===m.recipientId)?.name}</span><p className="mt-1 text-muted-foreground">{m.text}</p></li>)}</ol><p className="mt-3 text-xs text-muted-foreground">Recorded handoffs and results. Discussion is not implementation approval.</p></details>}
-      {!room && <div className="desk-welcome"><p className="eyebrow">Team room</p><h2>Good ideas deserve a second pair of eyes.</h2><p>Give Aki one clear task. She'll route a specialist, bring the findings to another department and record the actual deliverable. Their collaboration stays here.</p><p className="mt-4 text-xs text-muted-foreground">Assigned work opens its own room. Aki routes a specialist, another department reviews, and the studio writes a text deliverable. Project-file changes need separate approval. At most five model turns.</p></div>}
-      {room && <div className="team-brief-heading"><p className="eyebrow">{new Date(room.createdAt).toLocaleDateString()}</p><h2>{room.title}</h2><span className={`team-state ${room.status === "failed" ? "text-peach" : "text-muted-foreground"}`}>{room.status === "running" ? <span className="activity-dot" /> : room.status === "completed" ? <CheckCircle2 className="h-3.5 w-3.5 text-sage" /> : <AlertCircle className="h-3.5 w-3.5" />}{room.status === "running" ? "In conversation" : room.status === "completed" ? room.kind?"Work complete":"Discussion complete" : room.status === "stopped" ? "Discussion stopped" : "Needs attention"}</span></div>}
-      {messages.map((message) => { const agent = AGENTS.find((a) => a.id === message.agentId); const recipient = AGENTS.find((a) => a.id === message.recipientId); return <article key={message.id} className={`team-message ${message.kind === "status" ? "is-status" : ""} ${message.kind === "summary" ? "is-summary" : ""}`}><div className="team-message-header"><span className="agent-initial h-8 w-8 text-xs">{agent?.initial ?? (message.agentId === "owner" ? "Y" : "N")}</span><span className="font-bold">{agent?.name ?? (message.agentId === "owner" ? "You" : "Studio")}</span>{recipient && <span className="flex items-center gap-1.5 text-xs text-muted-foreground"><ArrowRight className="handoff-ink h-3 w-3" />{recipient.name}</span>}<span className="ml-auto text-[10px] text-muted-foreground">{message.kind === "summary" ? "Wrap-up" : new Date(message.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</span></div><div className="whitespace-pre-wrap text-sm leading-relaxed">{message.text}</div>{message.artifactId&&message.taskId&&<ArtifactViewer taskId={message.taskId} artifactId={message.artifactId}/>}{message.model && <p className="mt-2 text-[10px] text-muted-foreground">{message.model}</p>}</article>; })}
-      {room?.status === "running" && <div className="team-working"><span className="activity-dot" /><span>{runtimeActivity || "The crew is working through the brief…"}</span><button className="btn btn-ghost ml-auto text-xs" onClick={() => void actions.stopWork()}><Square className="h-3 w-3" />Stop</button></div>}
-      {room?.error && <p role="alert" className="panel p-4 text-sm text-peach">{room.error}</p>}
-      <div ref={endRef} />
-    </div></div>
-    <form className="composer-wrap" onSubmit={(event) => { event.preventDefault(); start(); }}><div className="composer"><textarea aria-label="Team brief" rows={2} value={text} onChange={(event) => setText(event.target.value)} placeholder="Give the team one clear task…" onKeyDown={(event) => { if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) { event.preventDefault(); start(); } }} /><div className="composer-footer"><span className="text-xs text-muted-foreground">One task · real contributions · recorded deliverable</span><span className="composer-hint ml-auto">Ctrl + Enter</span><button className="send-button" disabled={(busy && !(room?.kind==='studio-work'&&room.status==='running')) || !text.trim()} aria-label={room?.status==="running"?"Add to active task":"Assign studio task"}><Send className="h-4 w-4" /></button></div></div></form>
-  </section>;
+import { useEffect, useRef, useState } from 'react';
+import { Users, Send, Square, Plus, ChevronDown, AtSign } from 'lucide-react';
+import { toast } from 'sonner';
+import { useStudio } from '@/lib/studio/store';
+import { AGENTS } from '@/lib/studio/model';
+import { composerKeyDown } from '@/lib/studio/composer';
+import { ArtifactViewer } from './ArtifactViewer';
+export function TeamView(){
+ const {snap,projectId,actions,busy,runtimeActivity,runtimeText,runtimeSpeakerId}=useStudio();
+ const [roomId,setRoomId]=useState<string|null>(null),[drafts,setDrafts]=useState<Record<string,string>>({});
+ const follow=useRef(true),[unseen,setUnseen]=useState(false);
+ const end=useRef<HTMLDivElement>(null),input=useRef<HTMLTextAreaElement>(null),menu=useRef<HTMLDetailsElement>(null);
+ const rooms=snap.teamRooms.filter(r=>r.projectId===projectId).sort((a,b)=>(b.updatedAt||b.createdAt)-(a.updatedAt||a.createdAt));
+ const room=roomId==='new'?undefined:rooms.find(r=>r.id===roomId)??rooms[0];
+ const messages=snap.teamMessages.filter(m=>m.roomId===room?.id).sort((a,b)=>a.createdAt-b.createdAt);
+ const key='nightshift.group-draft.'+projectId+'.'+(room?.id??'new'),text=drafts[key]??localStorage.getItem(key)??'';
+ const setText=(value:string)=>{localStorage.setItem(key,value);setDrafts(old=>({...old,[key]:value}));};
+ const mention=(name:string)=>{setText(text+(text&&!/\s$/.test(text)?' ':'')+'@'+name+' ');input.current?.focus();};
+ const start=()=>{
+  const value=text.trim();if(!value)return;if(value.length>(busy?4000:6000)){toast.error(busy?'Keep a mid-turn update under 4,000 characters.':'Keep a room message under 6,000 characters.');return;}follow.current=true;setUnseen(false);
+  if(busy){if(room?.status==='running'&&['group-chat','studio-work'].includes(room.kind??'')){setText('');void actions.commentInRoom(room.id,value).catch(e=>toast.error(e.message));}return;}
+  setText('');
+  if(/^\/task\s+/i.test(value)){setRoomId(null);void actions.startTeam(value.replace(/^\/task\s+/i,'')).catch(e=>toast.error(e.message));return;}
+  const target=room?.kind==='group-chat'?room.id:null;
+  if(!target)setRoomId('new');
+  void actions.sendGroup(target,value).then(result=>{if(result)setRoomId(result.roomId);}).catch(e=>{if(!input.current?.value.trim())setText(value);toast.error(e.message);});
+ };
+ useEffect(()=>{if(roomId==='new'&&busy){const running=rooms.find(r=>r.kind==='group-chat'&&r.status==='running');if(running)setRoomId(running.id);}},[snap.teamRooms,busy,roomId]);
+ useEffect(()=>{follow.current=true;setUnseen(false);},[room?.id]);
+ useEffect(()=>{const el=input.current;if(el){el.style.height='auto';el.style.height=Math.min(el.scrollHeight,144)+'px';}},[text]);
+ useEffect(()=>{if(!follow.current){setUnseen(true);return;}const frame=requestAnimationFrame(()=>end.current?.scrollIntoView({block:'end'}));return()=>cancelAnimationFrame(frame);},[messages.length,runtimeText]);
+ const canInterrupt=room?.status==='running'&&['group-chat','studio-work'].includes(room.kind??'');
+ return <section className="conversation-pane team-pane">
+  <div className="conversation-heading"><div><p className="eyebrow">Shared channel</p><h2 className="font-display text-lg font-bold">Studio Room</h2><p className="text-xs text-muted-foreground">One conversation. Four different minds.</p></div><div className="team-room-actions flex items-center gap-2"><button className="btn btn-ghost text-xs" onClick={()=>setRoomId('new')} disabled={busy}><Plus size={14}/>New conversation</button><details ref={menu} className="popover-menu"><summary className="btn btn-ghost text-xs" aria-label="Choose team conversation">History<ChevronDown size={14}/></summary><div className="menu-surface right-0 max-h-[50vh] w-[290px] overflow-y-auto">{rooms.map(r=><button key={r.id} onClick={()=>{setRoomId(r.id);if(menu.current)menu.current.open=false;}}><span className="truncate">{r.title}</span></button>)}</div></details></div></div>
+  <div className="team-participants" aria-label="Room members">{['aki','hana','nagi','reina'].map(id=>{const a=AGENTS.find(a=>a.id===id)!;return <button key={id} className="participant-chip" onClick={()=>mention(a.id)} aria-label={'Mention '+a.name}><span className="agent-initial">{a.initial}</span><span>{a.name}<small>{a.role}</small></span><AtSign size={13}/></button>;})}<button className="btn btn-ghost text-xs" onClick={()=>mention('everyone')}>Everyone</button></div>
+  <div className="message-scroll" aria-live="polite" onScroll={event=>{const el=event.currentTarget;follow.current=el.scrollHeight-el.scrollTop-el.clientHeight<100;if(follow.current)setUnseen(false);}}><div className="conversation-column">
+   {!room&&<div className="team-empty"><p className="eyebrow">Open conversation</p><h2>Put it in the room.</h2><p>Ask a question, challenge an idea, or bring someone into the discussion. Mention a name to hear from them directly. Nobody needs to pass your message through Aki first.</p><p className="text-xs text-muted-foreground">Unaddressed messages go to one relevant member. @everyone invites all four. Use /task when you want a specialist deliverable.</p></div>}
+   {room&&<div className={room.kind==='group-chat'?'group-channel-title':'team-brief-heading'}><p className="eyebrow">{room.kind==='group-chat'?'Group conversation':'Recorded task'} · {new Date(room.createdAt).toLocaleDateString()}</p><h2>{room.title}</h2>{room.kind==='studio-work'&&room.status==='completed'&&<span>Work complete</span>}</div>}
+   {messages.map(m=>{const a=AGENTS.find(a=>a.id===m.agentId),owner=m.agentId==='owner';return <article key={m.id} className={'team-message '+(owner?'is-owner':m.kind==='status'?'is-status':'is-agent')}><div className="team-message-header"><span className="agent-initial h-8 w-8 text-xs">{a?.initial??(owner?'Y':'N')}</span><span className="font-bold">{a?.name??(owner?'You':'Studio')}</span>{m.recipientId&&<span className="text-xs text-muted-foreground">@{m.recipientId}</span>}<time className="ml-auto text-[10px] text-muted-foreground">{new Date(m.createdAt).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}</time>{a&&<button type="button" className="team-message-reply" aria-label={'Reply to '+a.name} onClick={()=>mention(a.id)}>Reply</button>}</div><div className="whitespace-pre-wrap text-sm leading-relaxed">{m.text}</div>{m.artifactId&&m.taskId&&<ArtifactViewer taskId={m.taskId} artifactId={m.artifactId}/>}{owner&&room?.pendingOwnerMessageIds?.includes(m.id)&&<p className="team-pending-label">Not answered yet{m.replyRecipients?.length?' · '+m.replyRecipients.filter(id=>!m.repliedBy?.includes(id)).map(id=>'@'+id).join(' '):''}</p>}<details className="team-message-meta"><summary>Details</summary><p>{m.model??'Recorded message'}{m.specialistId?' · '+m.specialistId:''}</p></details></article>;})}
+   {room?.kind==='group-chat'&&room.status==='running'&&runtimeText&&!messages.some(m=>m.agentId===(runtimeSpeakerId??room.typingAgentId)&&m.text===runtimeText)&&<article className="team-message is-agent is-streaming" aria-label="Reply in progress"><div className="team-message-header"><span className="font-bold">{AGENTS.find(a=>a.id===(runtimeSpeakerId??room.typingAgentId))?.name??'Studio'}</span><span className="activity-dot"/><span className="text-xs text-muted-foreground">Replying…</span></div><div className="whitespace-pre-wrap text-sm leading-relaxed">{runtimeText}</div></article>}
+   {room?.status==='running'&&<div className="team-working"><span className="activity-dot"/><span>{runtimeActivity||'Reading the conversation…'}</span><button className="btn btn-ghost ml-auto text-xs" onClick={()=>void actions.stopWork()}><Square size={12}/>Stop</button></div>}
+   {room?.kind==='group-chat'&&room.status!=='running'&&!!room.pendingOwnerMessageIds?.length&&<div className="team-pending"><p>{room.pendingOwnerMessageIds.length} message{room.pendingOwnerMessageIds.length===1?'':'s'} still need a reply. The turn ended before everyone could answer.</p><button className="btn btn-ghost" disabled={busy} onClick={()=>{const pending=messages.filter(m=>room.pendingOwnerMessageIds?.includes(m.id)),names=[...new Set(pending.flatMap(m=>(m.replyRecipients??[]).filter(id=>!m.repliedBy?.includes(id))))];setText((names.length?names.map(id=>'@'+id).join(' '):'')+' Please pick up my unanswered messages above.');input.current?.focus();}}>Prepare follow-up</button></div>}
+   {room?.error&&<p role="alert" className="panel p-4 text-sm text-peach">{room.error}</p>}{unseen&&<button className="team-jump-latest btn" onClick={()=>{follow.current=true;setUnseen(false);end.current?.scrollIntoView({block:'end'});}}>Jump to latest ↓</button>}<div ref={end}/>
+  </div></div>
+  <form className="composer-wrap" onSubmit={e=>{e.preventDefault();start();}}><div className="composer"><textarea ref={input} aria-label="Team brief" rows={1} value={text} onChange={e=>setText(e.target.value)} placeholder={canInterrupt?'Jump in — the next speaker will see this…':'Message the room, or @mention someone…'} onKeyDown={e=>composerKeyDown(e,start)}/><div className="composer-footer"><span className="text-xs text-muted-foreground">{canInterrupt?'Unanswered updates stay marked.':'Conversation first · /task for a deliverable'}</span><span className="composer-hint ml-auto">Enter to send · Shift+Enter for a new line</span><button className="send-button" disabled={(busy&&!canInterrupt)||!text.trim()} aria-label={canInterrupt?'Add to active task':'Send to room'}><Send size={16}/></button></div></div></form>
+ </section>;
 }
