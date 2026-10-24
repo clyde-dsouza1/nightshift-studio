@@ -1,0 +1,36 @@
+{
+  "date": "2026-10-25",
+  "version": "0.14.2",
+  "sourceCommit": "6446685",
+  "release": "https://github.com/clyde-dsouza1/nightshift-studio/releases/tag/v0.14.2",
+  "published": true,
+  "ciValidation": 40131663048,
+  "ciRelease": 40131663053,
+  "publishedAssetHashesMatch": true,
+  "publishedFeedSha512Matches": true,
+  "assets": [
+    {
+      "name": "latest.yml",
+      "bytes": 366,
+      "sha256": "sha256:21f03c3510d1afa135ce8320e4aba1119aec1172aaf818ba77e7b15689def812"
+    },
+    {
+      "name": "Nightshift-Studio-Setup-0.14.2.exe",
+      "bytes": 142888506,
+      "sha256": "sha256:f50c3a85602b023dea43ec7876e98704ac83a705ad5ee9df2968adb8b48b27cd"
+    },
+    {
+      "name": "Nightshift-Studio-Setup-0.14.2.exe.blockmap",
+      "bytes": 150539,
+      "sha256": "sha256:0e599f43d8d0eb3172d43a76ea08525bb0f2314c1e312ac559e0f067f103cd92"
+    }
+  ],
+  "localPackagedSourceFilesMatched": 86,
+  "packagedOfflineChecks": [
+    "reading/Markdown/streaming",
+    "dynamic origin/Enter/IME/reduced motion",
+    "desktop/SQLite/restart"
+  ],
+  "installedAppReplaced": false,
+  "liveInferenceCalls": 0
+}

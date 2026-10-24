@@ -18,6 +18,8 @@ The owner selected Undertow and refined the brief to remove the permanent left c
 - `interaction-motion-smoke.cjs`: Enter/Shift+Enter/IME, actual arrow-tip origin, workspace coverage/clipping, rapid interruption, focus mode and reduced motion.
 - Ordinary desktop, group-chat and late-interruption/restart smoke checks pass. No live model calls or real AppData used in these fixtures.
 - Reina's separate prototype smoke verifies the top-left fan/no sidebar, all four pointer/keyboard origins, reversible note consent, saved drafts, deferred offers, theme reset, scroll preservation and 1480/1040/760/430/320 layouts. See `docs/REINA-THREE-MENU-STUDIES.md`.
+- Final local 0.14.2 package matches all 86 desktop/built files; installer size/SHA-512 match its update feed. Packaged reading, motion and ordinary desktop checks pass after the reaction-sticker correction. Real installed app and AppData have not been changed by these fixtures. Source/design checkpoint: `6446685`.
+- Both GitHub Actions jobs succeeded. Private v0.14.2 is published; streaming verification of all three published assets matches their byte counts/SHA-256 digests, and the published installer matches its update-feed SHA-512/size. This does not verify a network auto-update round trip or replace the currently installed app. See `docs/RELEASE-0.14.2-VERIFICATION.json`.
 
 ## Next concrete action
 
