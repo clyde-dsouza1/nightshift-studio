@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Nightshift — Portrait review</title>
+  <link rel="stylesheet" href="review.css"><script defer src="review.js"></script>
+</head>
+<body>
+<div class="workspace">
+  <header class="masthead"><a class="wordmark" href="#main">Nightshift<span class="star" aria-hidden="true">✳</span></a><span class="edition">Portrait studies / October 2026</span><span class="review-only">For your review</span></header>
+  <main id="main">
+    <section class="intro"><div><h1>Same hand.<br>More character.</h1><p>Four new gestures for the desk. Compare the drawing, the expression and the room it needs to breathe.</p></div><div class="scope"><span class="scope-dot" aria-hidden="true"></span><p>These are candidates.<br><strong>Your choices stay in this review.</strong><br>Nothing here replaces the app’s portraits.</p></div></section>
+    <div class="review-layout">
+      <nav class="cast" aria-label="Choose a character"><div id="character-tabs"></div><p id="progress" class="progress"></p><button class="text-button export" id="export">Export review notes <span aria-hidden="true">↗</span></button></nav>
+      <section class="comparison" aria-labelledby="character-title">
+        <div class="comparison-heading"><div class="identity"><h2 id="character-title">Aki</h2><span id="character-role"></span></div><div class="view-controls"><fieldset class="segmented"><legend class="sr-only">Preview background</legend><label><input type="radio" name="surface" value="paper" checked><span>On paper</span></label><label><input type="radio" name="surface" value="desk"><span>On the desk</span></label></fieldset><label class="crop-control"><input type="checkbox" id="crop"> App crop</label></div></div>
+        <div class="art-pair" id="art-pair">
+          <figure><figcaption><span>Original</span><span>In the app today</span></figcaption><button class="art-sheet" id="original-open" aria-label="Enlarge original Aki portrait"><img id="original" src="../../public/art/gesture/aki-portrait.png" alt="Aki original portrait"><span class="enlarge" aria-hidden="true">⤢</span></button></figure>
+          <figure><figcaption><span>New gesture</span><span class="candidate-label">Candidate</span></figcaption><button class="art-sheet" id="candidate-open" aria-label="Enlarge new Aki portrait"><img id="candidate" src="assets/aki-candidate.png" alt="Aki new portrait candidate"><span class="enlarge" aria-hidden="true">⤢</span></button></figure>
+        </div>
+        <p class="preview-note" id="preview-note">Natural white paper. Enlarge either drawing to inspect the linework.</p>
+        <section class="review-notes" aria-labelledby="notes-heading"><div class="art-direction"><h3 id="notes-heading">What to look for</h3><p id="direction"></p><p class="invariant">Keep the broken ink, searching lines and human gesture.</p><a href="prompts.json" target="_blank" rel="noopener">Generation prompts &amp; provenance ↗</a></div><div class="your-review"><fieldset class="preferences"><legend>Your preference for <span id="preference-name">Aki</span></legend><div class="preference-buttons"><label><input type="radio" name="preference" value="candidate"><span>New gesture</span></label><label><input type="radio" name="preference" value="original"><span>Keep original</span></label><label><input type="radio" name="preference" value="revise"><span>Revise further</span></label></div></fieldset><label class="note-label" for="notes">Your notes</label><textarea id="notes" rows="3" placeholder="Expression, hands, crop… what would you keep or change?"></textarea><div class="notes-footer"><span id="save-status" role="status" aria-live="polite">Notes save on this device</span><button class="text-button" id="clear-character">Clear this review</button></div></div></section>
+      </section>
+    </div>
+  </main>
+  <footer><p>Illustration review. Promotion is a separate decision.</p><div><button class="text-button" id="undo" disabled>Undo</button><button class="text-button" id="reset">Reset all reviews</button></div></footer>
+</div>
+<dialog id="art-dialog"><div class="dialog-toolbar"><h2 id="dialog-title"></h2><button id="close-dialog" aria-label="Close enlarged portrait">Close <span aria-hidden="true">×</span></button></div><img id="dialog-image" alt=""><p>Full drawing • Press Escape to close</p></dialog>
+</body>
+</html>

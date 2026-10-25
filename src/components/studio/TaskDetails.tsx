@@ -5,12 +5,14 @@ import type { Task } from "@/lib/studio/model";
 import { DialogHeader,DialogTitle,DialogDescription } from "@/components/ui/dialog";
 import {ArtifactViewer} from './ArtifactViewer';
 export function TaskDetails({ task }: {task:Task}) {
- const {actions,busy}=useStudio();const [evidence,setEvidence]=useState("");const [saving,setSaving]=useState(false);
+ const {actions,busy,snap}=useStudio();const [evidence,setEvidence]=useState("");const [saving,setSaving]=useState(false);
+ const stages=snap.events.filter(event=>event.taskId===task.id&&event.type==='task.worker-completed').map(event=>({id:event.id,detail:event.detail as {stage?:string;actorKind?:string;specialistId?:string;model?:string;requestId?:string;workerThreadId?:string;workerTurnId?:string}}));
  const execution=task.schemaVersion===1;
  return <><DialogHeader><DialogTitle>{task.title}</DialogTitle><DialogDescription>{task.status} · {execution ? task.verification==='owner-reviewed'?'Owner reviewed':'Unverified' : 'Planning record'} · {new Date(task.createdAt).toLocaleString()}</DialogDescription></DialogHeader>
  <div className="max-h-[58vh] space-y-4 overflow-y-auto">
   <p className="whitespace-pre-wrap text-sm">{task.detail}</p>
   {task.error && <p role="alert" className="text-sm text-peach">{task.error}</p>}
+  {!!stages.length&&<details className="advanced-settings"><summary>Specialist work record ({stages.length} completed stages)</summary><p className="mt-2 text-xs text-muted-foreground">Recorded model requests and returned worker identifiers. A completed request does not prove its content is correct.</p><ul className="mt-3 space-y-3 text-xs">{stages.map(({id,detail})=><li key={id}><b>{detail.stage?.replace(/-/g,' ')}</b> · {detail.actorKind==='specialist'?detail.specialistId:'Department head'}<p>{detail.model??'Model unavailable'}</p><p className="break-all text-muted-foreground">Request: {detail.requestId}{detail.workerThreadId?` · Thread: ${detail.workerThreadId}`:''}{detail.workerTurnId?` · Turn: ${detail.workerTurnId}`:''}</p></li>)}</ul></details>}
   {!!task.operations?.length && <details className="advanced-settings"><summary>Recorded tool activity ({task.operations.length})</summary><ul className="mt-3 space-y-2 text-xs text-muted-foreground">{task.operations.map((op,index)=><li key={index}>{op.type} · {op.state}{op.exitCode!==undefined?` · exit ${op.exitCode}`:""} · {new Date(op.recordedAt).toLocaleTimeString()}</li>)}</ul><p className="mt-2 text-xs">Runtime events confirm tool activity, not gameplay correctness. Commands and file contents are omitted.</p></details>}
   {task.result && <section className="panel p-4"><p className="eyebrow mb-2">Recorded result · {task.result.model ?? "studio"}</p><p className="whitespace-pre-wrap text-sm">{task.result.text}</p></section>}
   {!!task.artifacts?.length&&<section><p className="eyebrow">Actual deliverables</p>{task.artifacts.map(a=><div key={a.id}><ArtifactViewer taskId={task.id} artifactId={a.id} label={a.name}/></div>)}</section>}

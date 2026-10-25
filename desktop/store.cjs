@@ -42,7 +42,7 @@ class Store {
  markdown(projectId){const c=this.agentContext(projectId,'aki');return '# '+c.project.name+'\n\nGoal: '+c.project.currentGoal+'\nBlockers: '+c.project.blockers+'\n\nNotes are suggestions, not approved instructions. Private drafts excluded.\n\n## Approved direction\n'+c.decisions.map(d=>'- '+d.title+'\nReason: '+d.reason).join('\n')+'\n\n## Shared suggestions\n'+c.notes.map(n=>'### '+n.title+'\nSource: '+n.id+' / v'+n.version+'\n'+n.body).join('\n\n')+'\n\n## Curated context\n'+c.curated.map(c=>c.text).join('\n\n');}
  recoverInterrupted(){
   const s=this.loadAll(),now=Date.now();
-  for(const room of s.teamRooms.filter(r=>r.status==='running'))this.put('teamRooms',{...room,status:'stopped',error:'The app closed before this task completed.',updatedAt:now});
+  for(const room of s.teamRooms.filter(r=>r.status==='running'))this.put('teamRooms',{...room,status:'stopped',...(room.workflow?{workflow:{...room.workflow,status:'stopped'}}:{}),error:'The app closed before this task completed.',updatedAt:now});
   for(const review of s.reviews.filter(r=>r.status==='running'))this.put('reviews',{...review,status:'cancelled',completedAt:now});
   for(const note of s.notes.filter(n=>n.research?.status==='running'))this.put('notes',{...note,research:{...note.research,status:'interrupted'},updatedAt:now});
  }

@@ -188,13 +188,23 @@ function useStudioState(adapterFactory: () => StorageAdapter) {
         setBusy(false); setWorkingAgentId(null); setRuntimeText(""); setRuntimeActivity("");
       }
     },
-    async startTeam(text: string) {
+    async startTeam(text: string, headId = 'aki', personal = false) {
       if (!projectId || busy || !text.trim()) return;
-      setBusy(true); setWorkingAgentId("team"); setRuntimeText(""); setRuntimeActivity("Aki is preparing the handoff…");
-      try { await window.nightshift.studioWork(projectId, text); }
+      if(!['aki','hana','nagi','reina'].includes(headId))throw Error('Assign specialist work through Aki, Hana, Nagi or Reina.');
+      const owner=AGENTS.find(a=>a.id===headId)!;
+      setBusy(true); setWorkingAgentId(personal?headId:'team'); setRuntimeText(''); setRuntimeActivity(`${owner.name} is preparing the specialist brief…`);
+      try {
+        if(personal){const request:Message={id:uid('msg'),projectId,agentId:headId,role:'user',text:'/task '+text,provenance:'user',createdAt:Date.now()};upsert('messages',request);await window.nightshift.put('messages',request);}
+        const result=await window.nightshift.studioWork(projectId,text,headId);
+        if(personal){const reply:Message={id:uid('msg'),projectId,agentId:headId,role:result.status==='completed'?'agent':'system',text:result.text,provenance:result.status==='completed'?'model':'system',model:result.model,contextSources:result.contextSources,taskId:result.taskId,taskRoomId:result.roomId,artifactId:result.artifactIds?.[0],createdAt:Date.now()};upsert('messages',reply);await window.nightshift.put('messages',reply);}
+        return result;
+      } catch(error) {
+        if(personal)upsert('messages',{id:uid('msg'),projectId,agentId:headId,role:'system',text:`Specialist work could not finish: ${(error as Error).message}`,provenance:'system',createdAt:Date.now()});
+        throw error;
+      }
       finally {
         const loaded = await window.nightshift.load() as Snapshot;
-        commit({ ...ref.current, teamRooms: loaded.teamRooms, teamMessages: loaded.teamMessages,tasks:loaded.tasks,events:loaded.events });
+        commit({ ...ref.current, teamRooms: loaded.teamRooms, teamMessages: loaded.teamMessages,tasks:loaded.tasks,events:loaded.events,messages:loaded.messages });
         setBusy(false); setWorkingAgentId(null); setRuntimeText(""); setRuntimeActivity("");
       }
     },
@@ -247,7 +257,7 @@ function useStudioState(adapterFactory: () => StorageAdapter) {
         agentId = mention[1].toLowerCase(); text = text.slice(mention[0].length); updateSettings({ selectedAgentId: agentId });
       }
       if(agentId!=='nagi'&&(mode==='chill'||mode==='deep-dive'))mode='discuss';
-      if (/^\/(?:team|task)\s+/i.test(text)) { window.dispatchEvent(new CustomEvent("nightshift:team")); await actions.startTeam(text.replace(/^\/(?:team|task)\s+/i, "")); return; }
+      if (/^\/(?:team|task)\s+/i.test(text)) { await actions.startTeam(text.replace(/^\/(?:team|task)\s+/i, ""),agentId,true); return; }
       if(/^\/research\s+/i.test(text)){await actions.researchQuestion(agentId,text.replace(/^\/research\s+/i,''));return;}
       if (!text.trim()) return;
       const now = Date.now();

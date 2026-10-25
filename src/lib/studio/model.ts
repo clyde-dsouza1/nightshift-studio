@@ -29,6 +29,9 @@ export interface AgentProfile {
 }
 
 export interface Message {
+  taskId?: string;
+  taskRoomId?: string;
+  artifactId?: string;
   contextSources?: {id:string;version:number}[];
   ideaCapture?: {title:string;summary:string;questions:string[];sourceNotes:{id:string;version:number}[];status:'pending'|'delivered';deliveredAt?:number};
   notebookSources?: {id:string;version:number}[];
@@ -264,6 +267,9 @@ export interface Settings {
 }
 
 export interface TeamRoom {
+  headId?: string;
+  maxTurns?: number;
+  workflow?: {version:number;headId:string;stage:string;status:string;requestId?:string;specialistId?:string;specialistTitle?:string;reviewStatus:'pending'|'changes-requested'|'accepted'|'blocked'};
   typingAgentId?: string;
   pendingOwnerMessageIds?: string[];
   taskId?: string;
@@ -281,6 +287,10 @@ export interface TeamRoom {
 }
 
 export interface TeamMessage {
+  actorKind?: 'specialist'|'head';
+  stage?: string;
+  requestId?: string;
+  specialistTitle?: string;
   replyRecipients?: string[];
   repliedBy?: string[];
   sourceNoteIds?: string[];

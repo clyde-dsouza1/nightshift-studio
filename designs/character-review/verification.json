@@ -1,0 +1,20 @@
+{
+  "passed": true,
+  "checks": [
+    "Local fonts and original/candidate artwork load",
+    "All four pairs, specific art direction, independent preferences and notes",
+    "Review data survives reload in isolated profile",
+    "Clear and reset both restore through Undo",
+    "Native preference radios work with Space and arrow keys",
+    "Markdown export contains decisions, notes and no promotion claim",
+    "Keyboard enlargement, Escape and focus return",
+    "Undertow monochrome tint and approximate app crop",
+    "320–1480px responsive geometry, reduced motion, no page errors or network requests"
+  ],
+  "screenshots": [
+    "review-desktop.png",
+    "review-desk-reina.png",
+    "review-mobile.png"
+  ],
+  "isolatedProfile": true
+}

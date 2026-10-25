@@ -1,3 +1,4 @@
+const nav=require('./navigation.cjs');
 const {_electron:electron}=require('playwright'),fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const {Store}=require('../desktop/store.cjs'),{ResearchService}=require('../desktop/research.cjs');
 (async()=>{
@@ -10,11 +11,11 @@ const {Store}=require('../desktop/store.cjs'),{ResearchService}=require('../desk
  const env={...process.env,NIGHTSHIFT_DATA_DIR:dir};delete env.ELECTRON_RUN_AS_NODE;
  const app=await electron.launch({...(process.env.NIGHTSHIFT_EXECUTABLE?{executablePath:process.env.NIGHTSHIFT_EXECUTABLE,args:[]}:{args:[root]}),env});
  try{const page=await app.firstWindow();page.setDefaultTimeout(12000);const errors=[];page.on('pageerror',e=>errors.push(e.message));
-  await page.getByRole('button',{name:'Talk to Nagi',exact:true}).click();await page.getByText('Sources, findings & limits (1)',{exact:true}).click();await page.getByText(/30\+ days old/).waitFor();await page.getByText('Creative suggestions',{exact:true}).waitFor();assert.equal(await page.getByRole('link',{name:'Synthetic source fixture',exact:true}).getAttribute('href'),'https://example.com/docs');
+  await nav.talkTo(page,'Nagi');await page.getByText('Sources, findings & limits (1)',{exact:true}).click();await page.getByText(/30\+ days old/).waitFor();await page.getByText('Creative suggestions',{exact:true}).waitFor();assert.equal(await page.getByRole('link',{name:'Synthetic source fixture',exact:true}).getAttribute('href'),'https://example.com/docs');
   await page.screenshot({path:path.resolve(root,'../nightshift-research.png'),animations:'disabled'});
   await page.getByRole('button',{name:'Open in notebook',exact:true}).click();assert.equal(await page.getByRole('textbox',{name:'Note title',exact:true}).inputValue(),'Research: How can dash trails stay readable?');
   await page.getByRole('textbox',{name:'Note body',exact:true}).fill('Owner edited this research note.');await page.getByRole('radio',{name:'Private',exact:true}).click();
-  await page.getByRole('button',{name:'Talk to Nagi',exact:true}).click();await page.getByText('Private research · completed',{exact:true}).waitFor();
+  await nav.talkTo(page,'Nagi');await page.getByText('Private research · completed',{exact:true}).waitFor();
   const saved=await page.evaluate(()=>window.nightshift.load()),note=saved.notes.find(n=>n.id===result.noteId);assert.equal(note.body,'Owner edited this research note.');assert.equal(note.audience,'private');
   await assert.rejects(page.evaluate(note=>window.nightshift.put('notes',{...note,research:{...note.research,summary:'forged'}}),note),/managed by the research engine/);
   await page.locator('.conversation-tools>summary').click();await page.getByRole('button',{name:'Research',exact:true}).click();await page.getByRole('textbox',{name:'Research question',exact:true}).fill('UI draft only');assert.equal(await page.getByRole('button',{name:'Research & save',exact:true}).isDisabled(),true);await page.getByText('Add source URLs',{exact:true}).click();await page.getByRole('textbox',{name:'Research source URLs',exact:true}).fill('https://example.com/docs');assert.equal(await page.getByRole('button',{name:'Research & save',exact:true}).isEnabled(),true);await page.keyboard.press('Escape');

@@ -1,3 +1,4 @@
+const nav=require('./navigation.cjs');
 const {_electron}=require('playwright'),fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const {Store}=require('../desktop/store.cjs');
 (async()=>{
@@ -34,14 +35,14 @@ const {Store}=require('../desktop/store.cjs');
   await p.getByText('Finished without moving your place.',{exact:true}).waitFor();
   assert.ok(Math.abs(await body.evaluate(el=>el.scrollTop)-140)<3,'stream/completion preserves reading position');
   await p.getByRole('button',{name:'Jump to latest ↓',exact:true}).waitFor();
-  await p.getByRole('button',{name:'Talk to Hana',exact:true}).click();await p.getByRole('button',{name:'Talk to Aki',exact:true}).click();
+  await nav.talkTo(p,'Hana');await nav.talkTo(p,'Aki');
   assert.ok(Math.abs(await body.evaluate(el=>el.scrollTop)-140)<3,'agent switch restores its reading position');
   await p.getByRole('button',{name:'Jump to latest ↓',exact:true}).click();
   assert.ok(await body.evaluate(el=>el.scrollHeight-el.scrollTop-el.clientHeight<5));
   await input.fill('Long draft\n'+('A little more writing room.\n').repeat(12));
   const writing=await input.boundingBox();assert.ok(writing.height>=84&&writing.height<=181);
   await p.screenshot({path:path.join(root,'designs/reina-menu-studies/production-reading.png')});
-  await p.getByRole('button',{name:'Studio Room',exact:true}).click();
+  await nav.go(p,'Studio Room');
   const group=p.locator('.message-scroll'),groupInput=p.getByRole('textbox',{name:'Team brief',exact:true});
   await groupInput.fill('@aki Check the conversation');await groupInput.press('Enter');await p.locator('.is-streaming').waitFor();
   await group.evaluate(el=>{el.scrollTop=110;el.dispatchEvent(new Event('scroll'));});
